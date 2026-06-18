@@ -1,27 +1,23 @@
 # -*- coding: utf-8 -*-
 {
-    'name': "💬 Chat Nội Bộ",
-    'summary': "Hệ thống chat nội bộ công ty - Liên kết với dự án và nhân viên",
+    'name': "Chat Noi Bo",
+    'summary': "He thong chat noi bo cho nhan vien",
     'description': """
-        💬 Hệ Thống Chat Nội Bộ
-        ======================
-        
-        Tính năng chính:
-        - 💬 Tạo phòng chat cho nhóm, dự án, bộ phận
-        - 👥 Thêm nhân viên từ Quản lý Nhân sự vào phòng chat
-        - 📊 Mỗi dự án có phòng chat riêng
-        - 📝 Gửi tin nhắn text, file đính kèm
-        - ✅ Đọc/chưa đọc tin nhắn
-        - 🔔 Thông báo tin nhắn mới
-        - 🔍 Tìm kiếm tin nhắn
-        - 📎 File đính kèm
-        
-        Phiên bản 1.0
+        Chat Noi Bo
+        ===========
+
+        Tinh nang chinh:
+        - Tao phong chat chung, phong ban va rieng tu
+        - Quan ly thanh vien theo nhan vien
+        - Gui tin nhan text va file dinh kem
+        - Theo doi doc/chua doc
+        - Thong bao tin nhan moi
+        - Tich hop AI chatbot qua module ai_chatbot
     """,
     'author': "My Company",
     'website': "http://www.yourcompany.com",
     'category': 'Productivity',
-    'version': '1.0.0',
+    'version': '15.0.1.1.0',
     'license': 'LGPL-3',
     'depends': [
         'base',
@@ -29,7 +25,6 @@
         'mail',
         'bus',
         'nhan_su',
-        'quan_ly_du_an',
     ],
     'data': [
         'security/ir.model.access.csv',
@@ -48,5 +43,4 @@
     'installable': True,
     'application': True,
     'auto_install': False,
-    'version': '1.0.2',  # Increment version to force reload
 }

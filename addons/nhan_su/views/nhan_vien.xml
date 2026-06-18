@@ -1,146 +1,296 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <odoo>
-    <data>
-        <record id="view_nhan_vien_form" model="ir.ui.view">
-        <field name="name">nhan_vien</field>
-        <field name="model">nhan_vien</field>
-        <field name="arch" type="xml">
-<form>
-<sheet>
-<div class="oe_title">
-<h1>
-<field name="name" readonly="1" class="oe_inline"/>
-</h1>
-</div>
-<group>
-<group string="Thông tin cá nhân">
-<field name="ma_dinh_danh"/>
-<field name="ho"/>
-<field name="ten"/>
-<field name="ngay_sinh"/>
-<field name="que_quan"/>
-<field name="dia_chi"/>
-</group>
-<group string="Thông tin liên lạc">
-<field name="email"/>
-<field name="so_dien_thoai"/>
-</group>
-</group>
-<group>
-<group string="Công việc">
-<field name="phong_ban_id"/>
-<field name="chuc_vu_id"/>
-<field name="luong"/>
-<field name="ngay_vao_lam"/>
-<field name="user_id"/>
-<field name="trang_thai"/>
-</group>
-</group>
-</sheet>
-</form>
-        </field>
-    </record>
-    <record id="view_nhan_vien_tree" model="ir.ui.view">
-        <field name="name">nhan_vien</field>
-        <field name="model">nhan_vien</field>
-        <field name="arch" type="xml">
-<tree>
-<field name="ma_dinh_danh"/>
-<field name="name"/>
-<field name="phong_ban_id"/>
-<field name="chuc_vu_id"/>
-<field name="email"/>
-<field name="trang_thai"/>
-</tree>
-        </field>
-    </record>
-    <record model="ir.ui.view" id="nhan_vien_search">
-        <field name="model">nhan_vien</field>
-        <field name="arch" type="xml">
-<search>
-<field name="ma_dinh_danh"/>
-<field name="name"/>
-<field name="phong_ban_id"/>
-<field name="chuc_vu_id"/>
-<field name="email"/>
-<filter name="active" string="Đang làm việc" domain="[('trang_thai', '=', 'active')]"/>
-<filter name="inactive" string="Nghỉ việc" domain="[('trang_thai', '=', 'inactive')]"/>
-</search>
-        </field>
-    </record>
-    <record id="action_nhan_vien" model="ir.actions.act_window">
-        <field name="name">Nhân viên</field>
-        <field name="res_model">nhan_vien</field>
-        <field name="view_mode">tree,form</field>
-        <field name="search_view_id" ref="nhan_vien_search"/>
-    </record>
-    <!-- Phong Ban -->
-    <record id="view_phong_ban_form" model="ir.ui.view">
-        <field name="name">phong_ban</field>
-        <field name="model">phong_ban</field>
-        <field name="arch" type="xml">
-<form>
-<sheet>
-<div class="oe_title">
-<h1>
-<field name="name"/>
-</h1>
-</div>
-<group>
-<field name="mo_ta"/>
-</group>
-</sheet>
-</form>
-        </field>
-    </record>
-    <record id="view_phong_ban_tree" model="ir.ui.view">
-        <field name="name">phong_ban</field>
-        <field name="model">phong_ban</field>
-        <field name="arch" type="xml">
-<tree>
-<field name="name"/>
-<field name="mo_ta"/>
-</tree>
-        </field>
-    </record>
-    <record id="action_phong_ban" model="ir.actions.act_window">
-        <field name="name">Phòng ban</field>
-        <field name="res_model">phong_ban</field>
-        <field name="view_mode">tree,form</field>
-    </record>
-    <!-- Chuc Vu -->
-    <record id="view_chuc_vu_form" model="ir.ui.view">
-        <field name="name">chuc_vu</field>
-        <field name="model">chuc_vu</field>
-        <field name="arch" type="xml">
-<form>
-<sheet>
-<div class="oe_title">
-<h1>
-<field name="name"/>
-</h1>
-</div>
-<group>
-<field name="mo_ta"/>
-</group>
-</sheet>
-</form>
-        </field>
-    </record>
-    <record id="view_chuc_vu_tree" model="ir.ui.view">
-        <field name="name">chuc_vu</field>
-        <field name="model">chuc_vu</field>
-        <field name="arch" type="xml">
-<tree>
-<field name="name"/>
-<field name="mo_ta"/>
-</tree>
-        </field>
-    </record>
-    <record id="action_chuc_vu" model="ir.actions.act_window">
-        <field name="name">Chức vụ</field>
-        <field name="res_model">chuc_vu</field>
-        <field name="view_mode">tree,form</field>
-    </record>
-    </data>
+  <data>
+  <!-- ==================== NHÂN VIÊN ==================== -->
+  <record id="view_nhan_vien_form" model="ir.ui.view">
+    <field name="name">nhan_vien.form</field>
+    <field name="model">nhan_vien</field>
+    <field name="arch" type="xml">
+      <form string="Nhân viên">
+        <header>
+          <!-- <button name="action_kich_hoat" string="Kích hoạt" type="object"
+                  attrs="{'invisible': [('trang_thai', '=', 'active')]}"
+                  class="oe_highlight"/>
+          <button name="action_nghi_viec" string="Nghỉ việc" type="object"
+                  attrs="{'invisible': [('trang_thai', '=', 'inactive')]}"
+                  class="btn-secondary"/> -->
+          <field name="trang_thai" widget="statusbar"
+                 statusbar_visible="active,probation,inactive"/>
+        </header>
+        <sheet>
+          <!-- Smart Buttons -->
+          <!-- <div class="oe_button_box" name="button_box">
+            <button name="action_view_du_an" type="object"
+                    class="oe_stat_button" icon="fa-briefcase"
+                    attrs="{'invisible': [('so_du_an', '=', 0)]}">
+              <field name="so_du_an" widget="statinfo" string="Dự án"/>
+            </button>
+            <button name="action_view_cong_viec" type="object"
+                    class="oe_stat_button" icon="fa-tasks"
+                    attrs="{'invisible': [('so_cong_viec', '=', 0)]}">
+              <field name="so_cong_viec" widget="statinfo" string="Công việc"/>
+            </button>
+          </div> -->
+          <!-- Avatar + Title -->
+          <field name="image" widget="image" class="oe_avatar" options="{'preview_image': 'image_small'}"/>
+          <div class="oe_title">
+            <label for="ho" string="Họ và tên" class="oe_edit_only"/>
+            <h1>
+              <field name="ho" placeholder="Họ..." class="oe_inline" style="width:40%"/>
+              <field name="ten" placeholder="Tên..." class="oe_inline" style="width:55%"/>
+            </h1>
+            <h2>
+              <field name="chuc_vu_id" placeholder="Chức vụ..." options="{'no_create': True}"/>
+            </h2>
+          </div>
+          <!-- Main Groups -->
+          <group>
+            <group string="👤 Thông tin cá nhân">
+              <field name="ma_dinh_danh"/>
+              <field name="gioi_tinh"/>
+              <field name="ngay_sinh"/>
+              <field name="tuoi" string="Tuổi" readonly="1"/>
+              <field name="cmnd"/>
+              <field name="que_quan"/>
+            </group>
+            <group string="📞 Liên lạc">
+              <field name="email" widget="email"/>
+              <field name="so_dien_thoai" widget="phone"/>
+              <field name="dia_chi"/>
+            </group>
+          </group>
+          <group>
+            <group string="🏢 Công việc">
+              <field name="phong_ban_id"/>
+              <field name="chuc_vu_id"/>
+              <field name="nguoi_quan_ly_id" options="{'no_create': True}"/>
+              <field name="ngay_vao_lam"/>
+              <field name="so_nam_kinh_nghiem" string="Thâm niên (năm)" readonly="1"/>
+            </group>
+            <group string="💰 Lương &amp; Hệ thống">
+              <field name="luong" widget="monetary"
+                     options="{'currency_field': 'currency_id'}"
+                     attrs="{'invisible': [('luong', '=', False)]}"/>
+              <field name="luong"
+                     attrs="{'invisible': [('luong', '!=', False)]}"/>
+              <field name="user_id" options="{'no_create': True}"/>
+            </group>
+          </group>
+          <group string="📝 Ghi chú">
+            <field name="ghi_chu" nolabel="1" placeholder="Thêm ghi chú về nhân viên..."/>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_follower_ids"/>
+          <field name="activity_ids"/>
+          <field name="message_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+
+  <record id="view_nhan_vien_tree" model="ir.ui.view">
+    <field name="name">nhan_vien.tree</field>
+    <field name="model">nhan_vien</field>
+    <field name="arch" type="xml">
+      <tree string="Nhân viên"
+            decoration-muted="trang_thai == 'inactive'"
+            decoration-info="trang_thai == 'probation'">
+        <field name="ma_dinh_danh"/>
+        <field name="name"/>
+        <field name="phong_ban_id"/>
+        <field name="chuc_vu_id"/>
+        <field name="email" widget="email" optional="show"/>
+        <field name="so_dien_thoai" widget="phone" optional="show"/>
+        <field name="ngay_vao_lam" optional="show"/>
+        <field name="trang_thai"
+               decoration-success="trang_thai == 'active'"
+               decoration-warning="trang_thai == 'probation'"
+               decoration-muted="trang_thai == 'inactive'"/>
+      </tree>
+    </field>
+  </record>
+
+  <record id="view_nhan_vien_kanban" model="ir.ui.view">
+    <field name="name">nhan_vien.kanban</field>
+    <field name="model">nhan_vien</field>
+    <field name="arch" type="xml">
+      <kanban class="o_kanban_mobile" quick_create="false">
+        <field name="name"/>
+        <field name="phong_ban_id"/>
+        <field name="chuc_vu_id"/>
+        <field name="email"/>
+        <field name="so_dien_thoai"/>
+        <field name="trang_thai"/>
+        <field name="image_small"/>
+        <templates>
+          <t t-name="kanban-box">
+            <div class="oe_kanban_card oe_kanban_global_click o_kanban_record_has_image_fill">
+              <div class="o_kanban_image_fill_left d-none d-md-block"
+                   t-attf-style="background-image:url('#{kanban_image('nhan_vien', 'image_small', record.id.raw_value)}')">
+              </div>
+              <div class="oe_kanban_details">
+                <strong class="o_kanban_record_title">
+                  <field name="name"/>
+                </strong>
+                <div class="o_kanban_tags_section">
+                  <span class="badge badge-pill badge-secondary">
+                    <field name="chuc_vu_id"/>
+                  </span>
+                </div>
+                <ul>
+                  <li t-if="record.phong_ban_id.raw_value">
+                    <i class="fa fa-building-o mr4"/> <field name="phong_ban_id"/>
+                  </li>
+                  <li t-if="record.email.raw_value">
+                    <i class="fa fa-envelope-o mr4"/> <field name="email"/>
+                  </li>
+                  <li t-if="record.so_dien_thoai.raw_value">
+                    <i class="fa fa-phone mr4"/> <field name="so_dien_thoai"/>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </t>
+        </templates>
+      </kanban>
+    </field>
+  </record>
+
+  <record model="ir.ui.view" id="nhan_vien_search">
+    <field name="name">nhan_vien.search</field>
+    <field name="model">nhan_vien</field>
+    <field name="arch" type="xml">
+      <search string="Tìm kiếm nhân viên">
+        <field name="name" string="Tên"/>
+        <field name="ma_dinh_danh" string="Mã nhân viên"/>
+        <field name="phong_ban_id" string="Phòng ban"/>
+        <field name="chuc_vu_id" string="Chức vụ"/>
+        <field name="email" string="Email"/>
+        <field name="so_dien_thoai" string="Điện thoại"/>
+        <separator/>
+        <filter name="active" string="✅ Đang làm việc" domain="[('trang_thai', '=', 'active')]"/>
+        <filter name="probation" string="🔶 Thử việc" domain="[('trang_thai', '=', 'probation')]"/>
+        <filter name="inactive" string="❌ Nghỉ việc" domain="[('trang_thai', '=', 'inactive')]"/>
+        <separator/>
+        <group expand="0" string="Nhóm theo">
+          <filter string="Phòng ban" name="group_phong_ban" context="{'group_by': 'phong_ban_id'}"/>
+          <filter string="Chức vụ" name="group_chuc_vu" context="{'group_by': 'chuc_vu_id'}"/>
+          <filter string="Trạng thái" name="group_trang_thai" context="{'group_by': 'trang_thai'}"/>
+        </group>
+      </search>
+    </field>
+  </record>
+
+  <record id="action_nhan_vien" model="ir.actions.act_window">
+    <field name="name">Nhân viên</field>
+    <field name="res_model">nhan_vien</field>
+    <field name="view_mode">kanban,tree,form</field>
+    <field name="search_view_id" ref="nhan_vien_search"/>
+    <field name="context">{'search_default_active': 1}</field>
+    <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">Thêm nhân viên mới</p>
+      <p>Quản lý thông tin nhân viên, phòng ban và chức vụ.</p>
+    </field>
+  </record>
+
+  <!-- ==================== PHÒNG BAN ==================== -->
+  <record id="view_phong_ban_form" model="ir.ui.view">
+    <field name="name">phong_ban.form</field>
+    <field name="model">phong_ban</field>
+    <field name="arch" type="xml">
+      <form string="Phòng ban">
+        <sheet>
+          <!-- <div class="oe_button_box" name="button_box">
+            <button class="oe_stat_button" icon="fa-users" type="object" name="action_view_nhan_vien">
+              <field name="so_nhan_vien" widget="statinfo" string="Nhân viên"/>
+            </button>
+          </div> -->
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Tên phòng ban..."/></h1>
+          </div>
+          <group>
+            <group string="Thông tin">
+              <field name="truong_phong_id" options="{'no_create': True}"/>
+            </group>
+            <group string="Mô tả">
+              <field name="mo_ta" nolabel="1" placeholder="Mô tả phòng ban..."/>
+            </group>
+          </group>
+        </sheet>
+        <div class="oe_chatter">
+          <field name="message_follower_ids"/>
+          <field name="message_ids"/>
+        </div>
+      </form>
+    </field>
+  </record>
+
+  <record id="view_phong_ban_tree" model="ir.ui.view">
+    <field name="name">phong_ban.tree</field>
+    <field name="model">phong_ban</field>
+    <field name="arch" type="xml">
+      <tree string="Phòng ban">
+        <field name="name"/>
+        <field name="truong_phong_id"/>
+        <field name="so_nhan_vien" string="Số NV"/>
+        <field name="mo_ta" optional="show"/>
+      </tree>
+    </field>
+  </record>
+
+  <record id="action_phong_ban" model="ir.actions.act_window">
+    <field name="name">Phòng ban</field>
+    <field name="res_model">phong_ban</field>
+    <field name="view_mode">tree,form</field>
+    <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">Thêm phòng ban mới</p>
+    </field>
+  </record>
+
+  <!-- ==================== CHỨC VỤ ==================== -->
+  <record id="view_chuc_vu_form" model="ir.ui.view">
+    <field name="name">chuc_vu.form</field>
+    <field name="model">chuc_vu</field>
+    <field name="arch" type="xml">
+      <form string="Chức vụ">
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Tên chức vụ..."/></h1>
+          </div>
+          <group>
+            <group>
+              <field name="cap_bac"/>
+            </group>
+            <group>
+              <field name="mo_ta" nolabel="1" placeholder="Mô tả chức vụ..."/>
+            </group>
+          </group>
+        </sheet>
+      </form>
+    </field>
+  </record>
+
+  <record id="view_chuc_vu_tree" model="ir.ui.view">
+    <field name="name">chuc_vu.tree</field>
+    <field name="model">chuc_vu</field>
+    <field name="arch" type="xml">
+      <tree string="Chức vụ">
+        <field name="name"/>
+        <field name="cap_bac"/>
+        <field name="mo_ta" optional="show"/>
+      </tree>
+    </field>
+  </record>
+
+  <record id="action_chuc_vu" model="ir.actions.act_window">
+    <field name="name">Chức vụ</field>
+    <field name="res_model">chuc_vu</field>
+    <field name="view_mode">tree,form</field>
+    <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">Thêm chức vụ mới</p>
+    </field>
+  </record>
+
+  </data>
 </odoo>

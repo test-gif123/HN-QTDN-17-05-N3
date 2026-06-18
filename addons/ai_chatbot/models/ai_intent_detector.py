@@ -178,7 +178,7 @@ class AIIntentDetector(models.AbstractModel):
         Returns:
             dict: {
                 'question_type': str (count/status/deadline/assignee),
-                'target': str (task/project/employee),
+                'target': str (task/employee),
                 'filters': dict
             }
         """
@@ -200,9 +200,7 @@ class AIIntentDetector(models.AbstractModel):
             entities['question_type'] = 'assignee'
         
         # Xác định target
-        if re.search(r'(dự án|project)', message_lower):
-            entities['target'] = 'project'
-        elif re.search(r'(nhân viên|employee|người)', message_lower):
+        if re.search(r'(nhân viên|employee|người)', message_lower):
             entities['target'] = 'employee'
         
         # Filters

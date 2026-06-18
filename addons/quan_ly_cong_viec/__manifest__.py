@@ -1,24 +1,30 @@
 # -*- coding: utf-8 -*-
 {
-    'name': "quan_ly_cong_viec",
+    'name': "Quản lý công việc",
 
-    'summary': "Quản lý công việc",
+    'summary': "Quản lý công việc độc lập",
 
-    'description': "Module quản lý công việc và các chức năng liên quan.",
+    'description': """
+        Module quản lý công việc:
+        - Tạo và quản lý công việc độc lập
+        - Phân công người thực hiện
+        - Theo dõi trạng thái và tiến độ
+        - Xem công việc theo Kanban, danh sách, lịch
+    """,
 
     'author': "My Company",
     'website': "http://www.yourcompany.com",
 
     'category': 'Project',
-    'version': '0.1',
+    'version': '0.5',
     'license': 'LGPL-3',
 
-    'depends': ['base', 'mail', 'nhan_su', 'quan_ly_du_an'],
+    'depends': ['base', 'mail', 'nhan_su'],
 
     'data': [
+        'security/ir.model.access.csv',
         'views/cong_viec.xml',
         'views/menu.xml',
-        'security/ir.model.access.csv',
     ],
 
     'installable': True,

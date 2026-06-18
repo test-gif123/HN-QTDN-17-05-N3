@@ -1,4 +1,4 @@
----
+﻿---
 ![Ubuntu](https://img.shields.io/badge/Ubuntu-E95420?style=for-the-badge&logo=ubuntu&logoColor=white)
 ![GitHub](https://img.shields.io/badge/github-%23121011.svg?style=for-the-badge&logo=github&logoColor=white)
 ![Postgres](https://img.shields.io/badge/postgres-%23316192.svg?style=for-the-badge&logo=postgresql&logoColor=white)
@@ -169,8 +169,8 @@ Hệ thống ERP tích hợp đầy đủ được xây dựng trên nền tản
 ## 1. Clone project
 
 ```bash
-git clone https://github.com/danganh1009/TTDN-16-04-N9.git
-cd TTDN-16-04-N9
+git clone https://github.com/danganh1009/TTDN-17-05-N3.git
+cd TTDN-17-05-N3
 ```
 
 ## 2. Cài đặt dependencies hệ thống (Ubuntu/Debian)
@@ -748,7 +748,7 @@ python odoo-bin -c odoo.conf -d <database> -i <module_name>
 # 📁 Cấu trúc dự án
 
 ```
-TTDN-16-04-N9/
+TTDN-17-05-N3/
 ├── 📁 addons/                    # Thư mục chứa modules
 │   ├── 📁 nhan_su/              # ⭐ Module Quản lý Nhân sự
 │   ├── 📁 quan_ly_du_an/        # ⭐ Module Quản lý Dự án
@@ -797,7 +797,7 @@ Project này được phân phối dưới giấy phép **LGPL-3**. Xem file `LI
 ## 👥 Tác giả
 
 - **GitHub**: [@danganh1009](https://github.com/danganh1009)
-- **Repository**: [TTDN-16-04-N9](https://github.com/danganh1009/TTDN-16-04-N9)
+- **Repository**: [TTDN-17-05-N3](https://github.com/danganh1009/TTDN-17-05-N3)
 
 ---
 
@@ -821,3 +821,4 @@ Project này được phân phối dưới giấy phép **LGPL-3**. Xem file `LI
 
 
     
+

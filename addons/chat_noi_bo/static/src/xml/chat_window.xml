@@ -33,7 +33,7 @@
         <div t-attf-class="o_chat_room_item #{isActive ? 'active' : ''}" t-att-data-room-id="room.id">
             <div class="o_chat_room_icon">
                 <i t-if="room.room_type === 'general'" class="fa fa-users"/>
-                <i t-elif="room.room_type === 'project'" class="fa fa-folder"/>
+                <i t-elif="room.room_type === 'ai'" class="fa fa-magic"/>
                 <i t-elif="room.room_type === 'department'" class="fa fa-building"/>
                 <i t-else="" class="fa fa-user"/>
             </div>

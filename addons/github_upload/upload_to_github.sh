@@ -1,7 +1,7 @@
-#!/bin/bash
+﻿#!/bin/bash
 
 # Script để upload các module lên GitHub
-# Repository: https://github.com/danganh1009/TTDN-16-04-N9.git
+# Repository: https://github.com/danganh1009/TTDN-17-05-N3.git
 
 echo "Đang cấu hình git repository..."
 
@@ -13,7 +13,7 @@ fi
 
 # Thêm remote
 git remote remove origin 2>/dev/null
-git remote add origin https://github.com/danganh1009/TTDN-16-04-N9.git
+git remote add origin https://github.com/danganh1009/TTDN-17-05-N3.git
 
 # Tạo .gitignore
 cat > .gitignore << 'EOF'
@@ -39,3 +39,4 @@ git branch -M main
 git push -u origin main --force
 
 echo "Hoàn tất!"
+

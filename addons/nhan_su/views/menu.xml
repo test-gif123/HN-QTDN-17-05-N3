@@ -1,9 +1,10 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <odoo>
   <data>
-  <menuitem id="menu_root" name="QLNS" sequence="0"/>
-  <menuitem id="menu_nhan_vien" name="Quản lý nhân viên" parent="menu_root" sequence="1" action="action_nhan_vien"/>
-  <menuitem id="menu_phong_ban" name="Phòng ban" parent="menu_root" sequence="2" action="action_phong_ban"/>
-  <menuitem id="menu_chuc_vu" name="Chức vụ" parent="menu_root" sequence="3" action="action_chuc_vu"/>
+  <menuitem id="menu_root" name="👥 Nhân sự" sequence="5" web_icon="nhan_su,static/description/icon.png"/>
+  <menuitem id="menu_nhan_vien" name="Nhân viên" parent="menu_root" sequence="1" action="action_nhan_vien"/>
+  <menuitem id="menu_danh_muc" name="Danh mục" parent="menu_root" sequence="10"/>
+  <menuitem id="menu_phong_ban" name="Phòng ban" parent="menu_danh_muc" sequence="1" action="action_phong_ban"/>
+  <menuitem id="menu_chuc_vu" name="Chức vụ" parent="menu_danh_muc" sequence="2" action="action_chuc_vu"/>
   </data>
 </odoo>

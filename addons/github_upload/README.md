@@ -1,4 +1,4 @@
-# TTDN-16-04-N9 - Các Module Odoo
+﻿# TTDN-17-05-N3 - Các Module Odoo
 
 Repository này chứa các module Odoo cho hệ thống quản lý doanh nghiệp.
 
@@ -36,3 +36,4 @@ Module chatbot AI hỗ trợ người dùng.
 ## Tác Giả
 
 Công ty TTDN
+

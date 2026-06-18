@@ -1,24 +1,22 @@
 # -*- coding: utf-8 -*-
 {
-    'name': '🤖 AI Chatbot Assistant',
-    'version': '15.0.1.0.0',
+    'name': 'AI Chatbot Assistant',
+    'version': '15.0.1.1.0',
     'category': 'Productivity',
-    'summary': 'AI Assistant tích hợp vào Chat Nội Bộ để quản lý task và project',
+    'summary': 'AI Assistant tich hop vao Chat Noi Bo de quan ly cong viec va nhan vien',
     'description': """
-AI Chatbot Assistant cho Chat Nội Bộ
+AI Chatbot Assistant cho Chat Noi Bo
 
-Tính năng:
-- Tích hợp AI Assistant trực tiếp vào phòng chat nội bộ
-- Trả lời câu hỏi về task, deadline, assignee, dự án
-- Tóm tắt cuộc trò chuyện trong phòng chat
-- Tạo task mới từ chat
-- Cảnh báo deadline và task trễ
-- Gợi ý task tiếp theo dựa trên priority
-- Phân tích tình hình dự án
+Tinh nang:
+- Tra loi cau hoi ve cong viec, deadline, nguoi phu trach va nhan vien
+- Tom tat cuoc tro chuyen trong phong chat
+- Tao cong viec moi tu chat
+- Canh bao deadline va cong viec tre
+- Goi y viec can lam tiep theo
 
-Cách sử dụng:
-Trong bất kỳ phòng chat nào, gõ @ai trước câu hỏi.
-Ví dụ: @ai có bao nhiêu task? hoặc @ai tóm tắt chat hôm nay
+Cach su dung:
+Trong bat ky phong chat nao, go @ai truoc cau hoi.
+Vi du: @ai co bao nhieu cong viec? hoac @ai tom tat chat hom nay
     """,
     'author': 'Your Company',
     'website': 'https://www.yourcompany.com',
@@ -28,16 +26,12 @@ Ví dụ: @ai có bao nhiêu task? hoặc @ai tóm tắt chat hôm nay
         'nhan_su',
         'chat_noi_bo',
         'quan_ly_cong_viec',
-        'quan_ly_du_an',
     ],
     'data': [
         'security/ir.model.access.csv',
         'data/ai_user_data.xml',
-        'data/demo_data.xml',
         'views/chat_room_views.xml',
     ],
-    
-    # CSS và JS files
     'assets': {
         'web.assets_backend': [
             'ai_chatbot/static/src/css/chat_widget.css',

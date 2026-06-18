@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Script upload các module lên GitHub qua API
 Cần GitHub Personal Access Token
@@ -13,7 +13,7 @@ from pathlib import Path
 # Cấu hình
 GITHUB_TOKEN = input("Nhập GitHub Personal Access Token: ").strip()
 REPO_OWNER = "danganh1009"
-REPO_NAME = "TTDN-16-04-N9"
+REPO_NAME = "TTDN-17-05-N3"
 BRANCH = "main"
 
 BASE_URL = f"https://api.github.com/repos/{REPO_OWNER}/{REPO_NAME}"
@@ -112,3 +112,4 @@ if __name__ == "__main__":
     print("\n" + "=" * 60)
     print("HOÀN TẤT!")
     print("=" * 60)
+

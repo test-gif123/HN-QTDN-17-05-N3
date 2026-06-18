@@ -1,4 +1,4 @@
-#!/bin/bash
+﻿#!/bin/bash
 
 echo "=========================================="
 echo "HƯỚNG DẪN UPLOAD LÊN GITHUB"
@@ -26,14 +26,14 @@ echo "1. Exit khỏi container: exit"
 echo "2. Chạy lệnh:"
 echo "   cd /path/to/extra-addons/github_upload"
 echo "   git init"
-echo "   git remote add origin https://github.com/danganh1009/TTDN-16-04-N9.git"
+echo "   git remote add origin https://github.com/danganh1009/TTDN-17-05-N3.git"
 echo "   git add ."
 echo "   git commit -m 'Upload modules'"
 echo "   git push -u origin main --force"
 echo ""
 echo "CÁCH 3: Upload qua GitHub Web"
 echo "-------------------------------------------"
-echo "1. Truy cập: https://github.com/danganh1009/TTDN-16-04-N9"
+echo "1. Truy cập: https://github.com/danganh1009/TTDN-17-05-N3"
 echo "2. Click 'Add file' > 'Upload files'"
 echo "3. Kéo thả các thư mục từ /mnt/extra-addons/github_upload"
 echo ""
@@ -46,3 +46,4 @@ echo "- thong_bao"
 echo "- chat_noi_bo"
 echo "- ai_chatbot"
 echo "=========================================="
+

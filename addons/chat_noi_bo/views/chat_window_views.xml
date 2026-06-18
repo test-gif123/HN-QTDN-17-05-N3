@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
   <data>
-    <!-- Action để mở Chat Window -->
     <record id="action_chat_window" model="ir.actions.client">
-        <field name="name">💬 Chat</field>
-        <field name="tag">chat_noi_bo.chat_window</field>
-        <field name="target">current</field>
+      <field name="name">Chat</field>
+      <field name="tag">chat_noi_bo.chat_window</field>
+      <field name="target">current</field>
     </record>
   </data>
 </odoo>

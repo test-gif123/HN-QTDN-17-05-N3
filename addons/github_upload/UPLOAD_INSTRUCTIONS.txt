@@ -1,7 +1,7 @@
-HƯỚNG DẪN UPLOAD LÊN GITHUB
+﻿HƯỚNG DẪN UPLOAD LÊN GITHUB
 ================================
 
-Repository: https://github.com/danganh1009/TTDN-16-04-N9.git
+Repository: https://github.com/danganh1009/TTDN-17-05-N3.git
 
 BƯỚC 1: Mở terminal trên máy host (không phải trong Docker container)
 
@@ -18,7 +18,7 @@ git config user.email "your-email@example.com"
 git config user.name "Your Name"
 
 # Thêm remote repository
-git remote add origin https://github.com/danganh1009/TTDN-16-04-N9.git
+git remote add origin https://github.com/danganh1009/TTDN-17-05-N3.git
 
 # Tạo .gitignore
 cat > .gitignore << 'EOF'
@@ -63,3 +63,4 @@ Các module đã được chuẩn bị:
 - thong_bao (Module thông báo)
 - chat_noi_bo (Module chat nội bộ)
 - ai_chatbot (Module AI chatbot)
+

@@ -1,20 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <data noupdate="1">
-        <!-- Phòng chat chung cho tất cả -->
         <record id="chat_room_general" model="chat.room">
-            <field name="name">💬 Chat Chung - Toàn Công Ty</field>
-            <field name="description">Phòng chat chung cho tất cả nhân viên trong công ty</field>
+            <field name="name">Chat Chung - Toan Cong Ty</field>
+            <field name="description">Phong chat chung cho tat ca nhan vien trong cong ty</field>
             <field name="room_type">general</field>
             <field name="active" eval="True"/>
         </record>
-        
-        <!-- Phòng thông báo -->
+
         <record id="chat_room_announcement" model="chat.room">
-            <field name="name">📢 Thông Báo Chung</field>
-            <field name="description">Phòng chat cho các thông báo quan trọng từ ban quản lý</field>
+            <field name="name">Thong Bao Chung</field>
+            <field name="description">Phong chat cho cac thong bao quan trong tu ban quan ly</field>
             <field name="room_type">general</field>
             <field name="is_announcement_room" eval="True"/>
+            <field name="active" eval="True"/>
+        </record>
+
+        <record id="chat_room_ai_assistant" model="chat.room">
+            <field name="name">AI Assistant</field>
+            <field name="description">Phong chat rieng de hoi tro ly AI ve cong viec, deadline va nhan vien</field>
+            <field name="room_type">ai</field>
             <field name="active" eval="True"/>
         </record>
     </data>

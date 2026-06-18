@@ -240,8 +240,8 @@ var ChatWindow = AbstractAction.extend({
             console.log('Room:', room.name, 'last_message_date:', room.last_message_date);
             
             var isActive = self.selectedRoom && self.selectedRoom.id === room.id;
-            var icon = room.room_type === 'general' ? 'fa-users' : 
-                      room.room_type === 'project' ? 'fa-folder' :
+            var icon = room.room_type === 'general' ? 'fa-users' :
+                      room.room_type === 'ai' ? 'fa-magic' :
                       room.room_type === 'department' ? 'fa-building' : 'fa-user';
             
             var formattedDate = self._formatDate(room.last_message_date);

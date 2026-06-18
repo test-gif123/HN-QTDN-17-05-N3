@@ -26,8 +26,11 @@ import { session } from "@web/session";
 import { url } from "@web/core/utils/urls";
 import { useService } from "@web/core/utils/hooks";
 import { Dropdown } from "@web/core/dropdown/dropdown";
+import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 
 const { Component, hooks } = owl;
+
+class MenuItem extends DropdownItem {}
 
 export class AppsMenu extends Dropdown {
     setup() {
@@ -46,5 +49,8 @@ export class AppsMenu extends Dropdown {
 }
 
 Object.assign(AppsMenu, {
+    components: {
+        MenuItem,
+    },
     template: 'muk_web_theme.AppsMenu',
 });

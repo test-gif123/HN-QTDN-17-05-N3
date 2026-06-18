@@ -1,59 +1,91 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <odoo>
   <data>
-  <!-- Form View - Thiết kế đẹp với Header, Priority và Tabs -->
+  <!-- ══════════════════════════════════════════════════════════
+       FORM VIEW - Công việc
+  ══════════════════════════════════════════════════════════ -->
   <record id="view_cong_viec_form" model="ir.ui.view">
     <field name="name">cong_viec.form</field>
     <field name="model">cong_viec</field>
     <field name="arch" type="xml">
       <form string="Công việc">
         <header>
-          <button name="action_start" string="Bắt đầu" type="object" attrs="{'invisible': [('trang_thai', '!=', 'todo')]}" class="oe_highlight"/>
-          <button name="action_review" string="Gửi đánh giá" type="object" attrs="{'invisible': [('trang_thai', '!=', 'in_progress')]}" class="oe_highlight"/>
-          <button name="action_done" string="Hoàn thành" type="object" attrs="{'invisible': [('trang_thai', '!=', 'review')]}" class="oe_highlight"/>
-          <button name="action_cancel" string="Hủy" type="object" attrs="{'invisible': [('trang_thai', 'not in', ['todo', 'in_progress'])]}" class="btn-secondary"/>
-          <field name="trang_thai" widget="statusbar" statusbar_visible="todo,in_progress,review,done"/>
+          <button name="action_start" string="Bắt đầu" type="object"
+                  attrs="{'invisible': [('trang_thai', 'not in', ['todo', 'blocked'])]}"
+                  class="oe_highlight"/>
+          <button name="action_review" string="Gửi đánh giá" type="object"
+                  attrs="{'invisible': [('trang_thai', '!=', 'in_progress')]}"
+                  class="oe_highlight"/>
+          <button name="action_done" string="Hoàn thành" type="object"
+                  attrs="{'invisible': [('trang_thai', '!=', 'review')]}"
+                  class="oe_highlight"/>
+          <!-- <button name="action_block" string="Chặn" type="object"
+                  attrs="{'invisible': [('trang_thai', 'not in', ['todo', 'in_progress'])]}"
+                  class="btn-warning"/> -->
+          <button name="action_cancel" string="Hủy" type="object"
+                  attrs="{'invisible': [('trang_thai', 'in', ['done', 'cancelled'])]}"
+                  class="btn-secondary"/>
+          <!-- <button name="action_reopen" string="Mở lại" type="object"
+                  attrs="{'invisible': [('trang_thai', 'not in', ['cancelled', 'done'])]}"
+                  class="btn-secondary"/> -->
+          <field name="trang_thai" widget="statusbar"
+                 statusbar_visible="todo,in_progress,review,done"/>
         </header>
         <sheet>
+          <!-- Overdue warning -->
+          <div class="alert alert-danger" role="alert"
+               attrs="{'invisible': [('is_overdue', '=', False)]}">
+            <i class="fa fa-exclamation-triangle"/> Công việc đã <strong>quá hạn</strong>!
+            Hạn kết thúc: <field name="ngay_ket_thuc" readonly="1" nolabel="1" class="oe_inline"/>
+          </div>
+
           <!-- Title with Priority -->
           <div class="oe_title">
             <label for="name" class="oe_edit_only"/>
             <h1>
-              <field name="priority" widget="priority" class="mr-3"/>
+              <field name="priority" class="mr-3"/>
               <field name="name" placeholder="Tên công việc..." required="1"/>
             </h1>
           </div>
-          <!-- Main Information -->
+
+          <!-- Main Groups -->
           <group>
             <group string="📋 Thông tin công việc">
-              <field name="du_an_id" options="{'no_create': True}"/>
               <field name="assigned_to_id" options="{'no_create': True, 'no_open': True}"/>
-              <field name="priority" widget="priority"/>
+              <field name="priority"/>
             </group>
             <group string="📅 Thời gian">
               <field name="ngay_bat_dau"/>
               <field name="ngay_ket_thuc"/>
+              <field name="ngay_hoan_thanh" readonly="1"
+                     attrs="{'invisible': [('trang_thai', '!=', 'done')]}"/>
+              <field name="so_ngay_con_lai" readonly="1"
+                     attrs="{'invisible': [('trang_thai', 'in', ['done', 'cancelled'])]}"/>
             </group>
           </group>
+
           <notebook>
             <page string="📝 Mô tả" name="description">
-              <field name="mo_ta" nolabel="1" placeholder="Mô tả chi tiết công việc, yêu cầu, kết quả mong đợi..."/>
+              <field name="mo_ta" nolabel="1"
+                     placeholder="Mô tả chi tiết công việc, yêu cầu, kết quả mong đợi..."/>
             </page>
             <page string="⚙️ Chi tiết" name="details">
               <group>
                 <group string="Thông tin">
-                  <field name="du_an_id"/>
                   <field name="assigned_to_id"/>
+                  <field name="priority"/>
+                  <field name="trang_thai"/>
                 </group>
                 <group string="Lịch trình">
                   <field name="ngay_bat_dau"/>
                   <field name="ngay_ket_thuc"/>
+                  <field name="ngay_hoan_thanh" readonly="1"/>
+                  <field name="is_overdue" readonly="1" widget="boolean_toggle"/>
+                  <field name="so_ngay_con_lai" readonly="1"/>
                 </group>
               </group>
-            </page>
-            <page string="📌 Ghi chú" name="notes">
-              <group>
-                <field name="mo_ta" nolabel="1" placeholder="Ghi chú thêm, cập nhật tiến độ..."/>
+              <group string="📌 Ghi chú">
+                <field name="ghi_chu" nolabel="1" placeholder="Ghi chú thêm, cập nhật tiến độ..."/>
               </group>
             </page>
           </notebook>
@@ -61,53 +93,71 @@
         <!-- Chatter -->
         <div class="oe_chatter">
           <field name="message_follower_ids"/>
+          <field name="activity_ids"/>
           <field name="message_ids"/>
         </div>
       </form>
     </field>
   </record>
-  <!-- Tree View - Danh sách với màu sắc và decoration -->
+
+  <!-- ══════════════════════════════════════════════════════════
+       TREE VIEW - Công việc
+  ══════════════════════════════════════════════════════════ -->
   <record id="view_cong_viec_tree" model="ir.ui.view">
     <field name="name">cong_viec.tree</field>
     <field name="model">cong_viec</field>
     <field name="arch" type="xml">
-      <tree string="Công việc" decoration-success="trang_thai=='done'" decoration-info="trang_thai=='in_progress'" decoration-danger="priority in ['high', 'critical']" decoration-muted="trang_thai=='cancelled'">
-        <field name="priority" widget="priority"/>
+      <tree string="Công việc"
+            decoration-success="trang_thai == 'done'"
+            decoration-info="trang_thai == 'in_progress'"
+            decoration-warning="trang_thai == 'blocked'"
+            decoration-danger="is_overdue == True and trang_thai not in ['done', 'cancelled']"
+            decoration-muted="trang_thai == 'cancelled'">
+        <field name="priority" optional="show"/>
         <field name="name"/>
-        <field name="du_an_id"/>
         <field name="assigned_to_id"/>
         <field name="ngay_bat_dau" optional="show"/>
         <field name="ngay_ket_thuc"/>
-        <field name="trang_thai" decoration-success="trang_thai=='done'" decoration-info="trang_thai=='in_progress'" decoration-warning="trang_thai=='todo'" decoration-danger="trang_thai=='cancelled'"/>
+        <field name="so_ngay_con_lai" string="Còn lại" optional="show"/>
+        <field name="is_overdue" invisible="1"/>
+        <field name="trang_thai"
+               decoration-success="trang_thai == 'done'"
+               decoration-info="trang_thai == 'in_progress'"
+               decoration-warning="trang_thai in ['todo', 'blocked']"
+               decoration-danger="trang_thai == 'cancelled'"/>
       </tree>
     </field>
   </record>
-  <!-- Kanban View - Quản lý công việc theo trạng thái -->
+
+  <!-- ══════════════════════════════════════════════════════════
+       KANBAN VIEW - Công việc
+  ══════════════════════════════════════════════════════════ -->
   <record id="view_cong_viec_kanban" model="ir.ui.view">
     <field name="name">cong_viec.kanban</field>
     <field name="model">cong_viec</field>
     <field name="arch" type="xml">
-      <kanban default_group_by="trang_thai" class="o_kanban_small_column" quick_create="false">
+      <kanban class="o_kanban_small_column" quick_create="false">
         <field name="name"/>
-        <field name="du_an_id"/>
         <field name="assigned_to_id"/>
         <field name="ngay_ket_thuc"/>
         <field name="priority"/>
         <field name="trang_thai"/>
+        <field name="is_overdue"/>
+        <field name="so_ngay_con_lai"/>
         <templates>
           <t t-name="kanban-box">
-            <div class="oe_kanban_card oe_kanban_global_click">
+            <div t-attf-class="oe_kanban_card oe_kanban_global_click #{record.is_overdue.raw_value ? 'border-danger' : ''} #{record.priority.raw_value == 'critical' ? 'border-warning' : ''}">
               <div class="o_kanban_card_header">
                 <div class="o_kanban_card_header_title">
                   <div class="o_primary">
-                    <field name="priority" widget="priority"/>
-                    <strong class="ml8">
-                      <field name="name"/>
-                    </strong>
+                    <field name="priority"/>
+                    <strong class="ml8"><field name="name"/></strong>
                   </div>
                 </div>
                 <div class="o_dropdown_kanban dropdown">
-                  <a role="button" class="dropdown-toggle o-no-caret btn" data-toggle="dropdown" href="#" aria-label="Dropdown menu" title="Dropdown menu">
+                  <a role="button" class="dropdown-toggle o-no-caret btn"
+                     data-toggle="dropdown" href="#"
+                     aria-label="Dropdown menu" title="Dropdown menu">
                     <span class="fa fa-ellipsis-v"/>
                   </a>
                   <div class="dropdown-menu" role="menu">
@@ -118,23 +168,28 @@
               </div>
               <div class="o_kanban_card_content">
                 <div class="o_kanban_card_body">
-                  <div class="text-muted">
-                    <i class="fa fa-folder-o"/>
-                    <field name="du_an_id"/>
+                  <div t-if="record.assigned_to_id.raw_value" class="mb4">
+                    <i class="fa fa-user"/> <field name="assigned_to_id"/>
                   </div>
-                  <div t-if="record.assigned_to_id.raw_value">
-                    <i class="fa fa-user"/>
-                    <field name="assigned_to_id"/>
+                  <!-- Overdue warning -->
+                  <div t-if="record.is_overdue.raw_value" class="mb4">
+                    <span class="badge badge-danger">
+                      <i class="fa fa-exclamation-triangle"/> Quá hạn
+                    </span>
                   </div>
-                  <div class="text-muted">
+                  <!-- Deadline -->
+                  <div t-if="!record.is_overdue.raw_value" class="text-muted">
                     <i class="fa fa-calendar"/>
                     <field name="ngay_ket_thuc"/>
+                    <t t-if="record.so_ngay_con_lai.raw_value &gt; 0">
+                      (<t t-esc="record.so_ngay_con_lai.raw_value"/> ngày)
+                    </t>
                   </div>
                 </div>
               </div>
               <div class="o_kanban_card_footer">
                 <div class="oe_kanban_footer_left">
-                  <field name="priority" widget="priority"/>
+                  <field name="priority"/>
                 </div>
               </div>
             </div>
@@ -143,30 +198,39 @@
       </kanban>
     </field>
   </record>
-  <!-- Calendar View - Lịch công việc -->
+
+  <!-- ══════════════════════════════════════════════════════════
+       CALENDAR VIEW
+  ══════════════════════════════════════════════════════════ -->
   <record id="view_cong_viec_calendar" model="ir.ui.view">
     <field name="name">cong_viec.calendar</field>
     <field name="model">cong_viec</field>
     <field name="arch" type="xml">
-      <calendar string="Lịch công việc" date_start="ngay_bat_dau" date_stop="ngay_ket_thuc" color="assigned_to_id" quick_add="False" event_open_popup="true" mode="month">
+      <calendar string="Lịch công việc"
+                date_start="ngay_bat_dau" date_stop="ngay_ket_thuc"
+                color="assigned_to_id" quick_add="False"
+                event_open_popup="true" mode="month">
         <field name="name"/>
-        <field name="du_an_id"/>
-        <field name="priority" widget="priority"/>
+        <field name="priority"/>
+        <field name="trang_thai"/>
+        <field name="assigned_to_id"/>
       </calendar>
     </field>
   </record>
-  <!-- Search View - Tìm kiếm và lọc nâng cao -->
+
+  <!-- ══════════════════════════════════════════════════════════
+       SEARCH VIEW - Công việc
+  ══════════════════════════════════════════════════════════ -->
   <record model="ir.ui.view" id="cong_viec_search">
     <field name="name">cong_viec.search</field>
     <field name="model">cong_viec</field>
     <field name="arch" type="xml">
       <search string="Tìm kiếm công việc">
         <field name="name" string="Công việc" filter_domain="[('name', 'ilike', self)]"/>
-        <field name="du_an_id" string="Dự án"/>
         <field name="assigned_to_id" string="Người thực hiện"/>
         <field name="mo_ta" string="Mô tả"/>
         <separator/>
-        <!-- Filters theo trạng thái -->
+        <!-- Trạng thái -->
         <filter string="📝 Chưa bắt đầu" name="todo" domain="[('trang_thai', '=', 'todo')]"/>
         <filter string="⚙️ Đang thực hiện" name="in_progress" domain="[('trang_thai', '=', 'in_progress')]"/>
         <filter string="🔍 Đang đánh giá" name="review" domain="[('trang_thai', '=', 'review')]"/>
@@ -174,36 +238,38 @@
         <filter string="❌ Đã hủy" name="cancelled" domain="[('trang_thai', '=', 'cancelled')]"/>
         <filter string="🚫 Bị chặn" name="blocked" domain="[('trang_thai', '=', 'blocked')]"/>
         <separator/>
-        <!-- Filters theo ưu tiên -->
-        <filter string="🔴 Ưu tiên cao" name="high_priority" domain="[('priority', 'in', ['high', 'critical'])]"/>
-        <filter string="🔴 Rất khẩn cấp" name="critical" domain="[('priority', '=', 'critical')]"/>
-        <filter string="🟡 Trung bình" name="medium_priority" domain="[('priority', '=', 'medium')]"/>
+        <!-- Ưu tiên -->
+        <filter string="🔴 Khẩn cấp" name="critical" domain="[('priority', '=', 'critical')]"/>
+        <filter string="🟠 Ưu tiên cao" name="high_priority" domain="[('priority', 'in', ['high', 'critical'])]"/>
         <separator/>
-        <!-- Group By -->
+        <!-- Deadline -->
+        <filter string="🔴 Quá hạn" name="overdue"
+                domain="[('ngay_ket_thuc', '&lt;', context_today().strftime('%Y-%m-%d')), ('trang_thai', 'not in', ['done', 'cancelled'])]"/>
+        <filter string="⚡ Đang hoạt động" name="active_tasks"
+                domain="[('trang_thai', 'in', ['todo', 'in_progress', 'review', 'blocked'])]"/>
+        <separator/>
         <group expand="0" string="Nhóm theo">
           <filter string="Trạng thái" name="group_trang_thai" context="{'group_by': 'trang_thai'}"/>
-          <filter string="Dự án" name="group_du_an" context="{'group_by': 'du_an_id'}"/>
           <filter string="Người thực hiện" name="group_assigned" context="{'group_by': 'assigned_to_id'}"/>
           <filter string="Ưu tiên" name="group_priority" context="{'group_by': 'priority'}"/>
-          <filter string="Ngày kết thúc" name="group_deadline" context="{'group_by': 'ngay_ket_thuc'}"/>
+          <filter string="Ngày kết thúc" name="group_deadline" context="{'group_by': 'ngay_ket_thuc:month'}"/>
         </group>
       </search>
     </field>
   </record>
-  <!-- Action với nhiều view modes -->
+
+  <!-- ══════════════════════════════════════════════════════════
+       ACTION - Công việc
+  ══════════════════════════════════════════════════════════ -->
   <record id="action_cong_viec" model="ir.actions.act_window">
     <field name="name">Công việc</field>
     <field name="res_model">cong_viec</field>
-    <field name="view_mode">kanban,tree,form,calendar</field>
+    <field name="view_mode">tree,form,kanban,calendar</field>
     <field name="search_view_id" ref="cong_viec_search"/>
-    <field name="context">{'search_default_in_progress': 1}</field>
+    <field name="context">{'search_default_active_tasks': 1}</field>
     <field name="help" type="html">
-      <p class="o_view_nocontent_smiling_face">
-            Tạo công việc mới
-            </p>
-      <p>
-            Quản lý công việc trong dự án. Theo dõi tiến độ, phân công và đánh giá kết quả.
-            </p>
+      <p class="o_view_nocontent_smiling_face">Tạo công việc mới</p>
+      <p>Quản lý công việc độc lập. Theo dõi tiến độ, phân công và đánh giá kết quả.</p>
     </field>
   </record>
   </data>
