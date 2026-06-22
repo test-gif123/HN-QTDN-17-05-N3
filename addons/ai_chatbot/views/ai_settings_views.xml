@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+  <data>
+    <record id="view_ai_chatbot_settings_form" model="ir.ui.view">
+      <field name="name">ai.chatbot.settings.form</field>
+      <field name="model">res.config.settings</field>
+      <field name="arch" type="xml">
+        <form string="Cấu hình AI Chatbot">
+          <sheet>
+            <div class="app_settings_block" data-string="AI Chatbot" string="AI Chatbot">
+              <h2>AI Chatbot Hybrid</h2>
+              <group>
+                <group string="Kết nối API">
+                  <field name="ai_chatbot_external_enabled"/>
+                  <field name="ai_chatbot_api_key" password="True"
+                         attrs="{'invisible': [('ai_chatbot_external_enabled', '=', False)]}"/>
+                  <field name="ai_chatbot_base_url"
+                         attrs="{'invisible': [('ai_chatbot_external_enabled', '=', False)]}"/>
+                  <field name="ai_chatbot_model"
+                         attrs="{'invisible': [('ai_chatbot_external_enabled', '=', False)]}"/>
+                  <field name="ai_chatbot_temperature"
+                         attrs="{'invisible': [('ai_chatbot_external_enabled', '=', False)]}"/>
+                </group>
+                <group string="Cách hoạt động">
+                  <p>
+                    AI ưu tiên dữ liệu nội bộ bằng rule-based cho công việc, dự án, nhân sự và deadline.
+                    Các câu hỏi tự nhiên ngoài mẫu sẽ gọi API nếu đã bật và có API key.
+                  </p>
+                </group>
+              </group>
+            </div>
+          </sheet>
+          <footer>
+            <button string="Lưu" type="object" name="execute" class="oe_highlight"/>
+            <button string="Hủy" special="cancel" class="btn-secondary"/>
+          </footer>
+        </form>
+      </field>
+    </record>
+
+    <record id="action_ai_chatbot_settings" model="ir.actions.act_window">
+      <field name="name">Cấu hình AI</field>
+      <field name="res_model">res.config.settings</field>
+      <field name="view_mode">form</field>
+      <field name="view_id" ref="view_ai_chatbot_settings_form"/>
+      <field name="target">inline</field>
+      <field name="context">{'module': 'ai_chatbot'}</field>
+    </record>
+
+    <menuitem id="menu_ai_settings"
+              name="Cấu hình AI"
+              parent="menu_ai_root"
+              action="action_ai_chatbot_settings"
+              sequence="20"
+              groups="base.group_system"/>
+  </data>
+</odoo>

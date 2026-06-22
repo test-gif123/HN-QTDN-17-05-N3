@@ -5,6 +5,12 @@ import unicodedata
 from datetime import datetime, timedelta
 
 from odoo import models, fields, api
+from odoo.tools import html2plaintext
+
+try:
+    import requests
+except ImportError:  # pragma: no cover - Odoo environments normally include requests
+    requests = None
 
 _logger = logging.getLogger(__name__)
 
@@ -46,6 +52,9 @@ class AIChatbotProcessor(models.AbstractModel):
             elif self._has_any(lower_message, ['du an']) and self._has_any(lower_message, ['deadline', 'sap het han', 'den han', 'qua han']):
                 response = self._handle_project_deadlines()
                 intent = 'warning'
+            elif self._has_any(lower_message, ['rui ro', 'phan tich', 'danh gia', 'qua tai', 'risk']):
+                response = self._call_external_ai(clean_message, room, sender_id) or self._handle_risk_analysis()
+                intent = 'hybrid_ai'
             elif self._has_any(lower_message, ['thong ke', 'tong quan', 'analytics', 'status', 'bao cao']):
                 response = self._handle_stats()
                 intent = 'analytics'
@@ -68,7 +77,7 @@ class AIChatbotProcessor(models.AbstractModel):
             elif intent == 'suggestion':
                 response = self._handle_suggestion(sender_id)
             else:
-                response = self._handle_question(clean_message, entities)
+                response = self._handle_external_or_question(clean_message, entities, room, sender_id)
 
             return {
                 'success': True,
@@ -96,6 +105,9 @@ class AIChatbotProcessor(models.AbstractModel):
 
     def _has_any(self, text, keywords):
         return any(keyword in text for keyword in keywords)
+
+    def _get_param(self, key, default=False):
+        return self.env['ir.config_parameter'].sudo().get_param(key, default)
 
     def _task_model(self):
         return self.env['cong_viec'].sudo()
@@ -136,6 +148,149 @@ class AIChatbotProcessor(models.AbstractModel):
             if project.name and self._normalize_text(project.name) in normalized:
                 return project
         return False
+
+    def _handle_external_or_question(self, message, entities, room, sender_id=None):
+        if self._should_use_internal_question(message, entities):
+            return self._handle_question(message, entities)
+
+        external_response = self._call_external_ai(message, room, sender_id)
+        if external_response:
+            return external_response
+        return self._handle_question(message, entities)
+
+    def _should_use_internal_question(self, message, entities):
+        normalized = self._normalize_text(message)
+        target = entities.get('target')
+        question_type = entities.get('question_type')
+        internal_keywords = [
+            'cong viec', 'task', 'deadline', 'han', 'nhan vien', 'employee',
+            'ai dang lam', 'nguoi phu trach', 'assignee', 'bao nhieu',
+            'so luong', 'trang thai', 'du an', 'phong ban',
+        ]
+        if target in ('employee', 'task'):
+            return self._has_any(normalized, internal_keywords)
+        return question_type in ('count', 'status', 'deadline', 'assignee') or self._has_any(normalized, internal_keywords)
+
+    def _external_ai_enabled(self):
+        enabled = self._get_param('ai_chatbot.external_enabled', 'False')
+        api_key = self._get_param('ai_chatbot.api_key')
+        return str(enabled).lower() in ('1', 'true', 'yes') and bool(api_key)
+
+    def _call_external_ai(self, message, room, sender_id=None):
+        if not self._external_ai_enabled():
+            return False
+        if requests is None:
+            return "AI API chua san sang vi thieu thu vien requests trong moi truong Python."
+
+        api_key = self._get_param('ai_chatbot.api_key')
+        base_url = self._get_param('ai_chatbot.base_url', 'https://api.openai.com/v1/chat/completions')
+        model = self._get_param('ai_chatbot.model', 'gpt-4o-mini')
+        try:
+            temperature = float(self._get_param('ai_chatbot.temperature', '0.2') or 0.2)
+        except ValueError:
+            temperature = 0.2
+
+        payload = {
+            'model': model,
+            'messages': [
+                {'role': 'system', 'content': self._build_system_prompt(sender_id)},
+                {'role': 'user', 'content': message},
+            ],
+            'temperature': temperature,
+            'max_tokens': 700,
+        }
+        headers = {
+            'Authorization': 'Bearer %s' % api_key,
+            'Content-Type': 'application/json',
+        }
+
+        try:
+            response = requests.post(base_url, json=payload, headers=headers, timeout=20)
+            if response.status_code >= 400:
+                _logger.warning('External AI API error %s: %s', response.status_code, response.text[:500])
+                return False
+            data = response.json()
+            answer = data.get('choices', [{}])[0].get('message', {}).get('content')
+            return answer.strip() if answer else False
+        except Exception as exc:
+            _logger.warning('External AI API unavailable: %s', exc)
+            return False
+
+    def _build_system_prompt(self, sender_id=None):
+        context = self._build_business_context(sender_id)
+        return (
+            "Bạn là AI Assistant trong hệ thống Odoo quản lý nhân sự, dự án, công việc và chat nội bộ.\n"
+            "Ưu tiên trả lời bằng tiếng Việt, ngắn gọn, có số liệu và gợi ý hành động.\n"
+            "Bạn chỉ được dùng dữ liệu nội bộ trong phần CONTEXT khi nói về hệ thống. "
+            "Nếu thiếu dữ liệu, hãy nói rõ cần kiểm tra thêm trong Odoo.\n\n"
+            "CONTEXT:\n%s"
+        ) % context
+
+    def _build_business_context(self, sender_id=None):
+        Task = self._task_model()
+        Employee = self._employee_model()
+        Project = self.env['du_an'].sudo()
+        today = fields.Date.context_today(self)
+
+        total_tasks = Task.search_count([])
+        open_tasks = Task.search_count(self._open_task_domain())
+        done_tasks = Task.search_count(self._done_task_domain())
+        overdue_tasks = Task.search_count([
+            ('ngay_ket_thuc', '<', today),
+            ('trang_thai', 'not in', ['done', 'cancelled']),
+        ])
+        total_projects = Project.search_count([])
+        active_projects = Project.search_count([('trang_thai', 'in', ['planning', 'in_progress', 'review'])])
+        total_employees = Employee.search_count([])
+        active_employees = Employee.search_count([('trang_thai', '=', 'active')])
+
+        lines = [
+            "- Nhân viên: %s tổng, %s đang làm việc" % (total_employees, active_employees),
+            "- Dự án: %s tổng, %s đang hoạt động" % (total_projects, active_projects),
+            "- Công việc: %s tổng, %s đang mở, %s hoàn thành, %s quá hạn" % (
+                total_tasks, open_tasks, done_tasks, overdue_tasks
+            ),
+        ]
+
+        if sender_id:
+            employee = Employee.browse(sender_id)
+            if employee.exists():
+                lines.append("- Người đang hỏi: %s, phòng ban %s" % (
+                    employee.name,
+                    employee.phong_ban_id.name or 'chưa có',
+                ))
+
+        risky_projects = Project.search([
+            ('trang_thai', 'not in', ['done', 'cancelled']),
+            ('ngay_ket_thuc', '<=', today + timedelta(days=14)),
+        ], order='ngay_ket_thuc asc', limit=5)
+        if risky_projects:
+            lines.append("- Dự án cần chú ý:")
+            for project in risky_projects:
+                lines.append("  + %s: %s%%, hạn %s, trạng thái %s" % (
+                    project.name,
+                    project.tien_do,
+                    project.ngay_ket_thuc.strftime('%d/%m/%Y') if project.ngay_ket_thuc else 'chưa có',
+                    dict(project._fields['trang_thai'].selection).get(project.trang_thai, project.trang_thai),
+                ))
+
+        top_tasks = Task.search(self._open_task_domain(), order='priority desc, ngay_ket_thuc asc', limit=8)
+        if top_tasks:
+            lines.append("- Công việc đang mở nổi bật:")
+            for task in top_tasks:
+                lines.append("  + %s" % self._format_task(task).lstrip('- '))
+
+        recent_messages = self.env['chat.message'].sudo().search([
+            ('content', 'not ilike', '@ai'),
+            ('is_ai_response', '=', False),
+        ], order='create_date desc', limit=5)
+        if recent_messages:
+            lines.append("- Chat gần đây:")
+            for msg in recent_messages:
+                content = html2plaintext(msg.content or '')[:120]
+                lines.append("  + %s: %s" % (msg.sender_id.name or 'Không rõ', content))
+
+        return "\n".join(lines)
 
     def _handle_question(self, message, entities):
         lower_message = message.lower()
@@ -280,6 +435,68 @@ class AIChatbotProcessor(models.AbstractModel):
                 project.tien_do,
                 'QUA HAN' if overdue else 'Sap den han',
             ))
+        return "\n".join(lines)
+
+    def _handle_risk_analysis(self):
+        Task = self._task_model()
+        Project = self.env['du_an'].sudo()
+        today = fields.Date.context_today(self)
+
+        open_tasks = Task.search(self._open_task_domain())
+        overdue_tasks = open_tasks.filtered(lambda task: task.ngay_ket_thuc and task.ngay_ket_thuc < today)
+        urgent_tasks = open_tasks.filtered(lambda task: task.priority in ('critical', 'high'))
+        risky_projects = Project.search([
+            ('trang_thai', 'not in', ['done', 'cancelled']),
+            ('ngay_ket_thuc', '<=', today + timedelta(days=14)),
+        ], order='ngay_ket_thuc asc', limit=5)
+
+        employee_risks = []
+        for employee in self._employee_model().search([]):
+            active_count = Task.search_count([
+                ('assigned_to_id', '=', employee.id),
+                ('trang_thai', 'not in', ['done', 'cancelled']),
+            ])
+            overdue_count = Task.search_count([
+                ('assigned_to_id', '=', employee.id),
+                ('ngay_ket_thuc', '<', today),
+                ('trang_thai', 'not in', ['done', 'cancelled']),
+            ])
+            if active_count >= 3 or overdue_count:
+                employee_risks.append((employee.name, active_count, overdue_count))
+        employee_risks.sort(key=lambda item: (item[2], item[1]), reverse=True)
+
+        lines = [
+            "Danh gia rui ro he thong:",
+            "- Cong viec dang mo: %s" % len(open_tasks),
+            "- Cong viec qua han: %s" % len(overdue_tasks),
+            "- Cong viec uu tien cao/khan cap: %s" % len(urgent_tasks),
+            "- Du an can chu y trong 14 ngay: %s" % len(risky_projects),
+        ]
+
+        if risky_projects:
+            lines.append("\nDu an rui ro:")
+            for project in risky_projects:
+                lines.append("- %s | tien do %s%% | han %s" % (
+                    project.name,
+                    project.tien_do,
+                    project.ngay_ket_thuc.strftime('%d/%m/%Y') if project.ngay_ket_thuc else 'chua co',
+                ))
+
+        if employee_risks:
+            lines.append("\nNhan vien can theo doi:")
+            for name, active_count, overdue_count in employee_risks[:5]:
+                lines.append("- %s: %s viec dang mo, %s qua han" % (name, active_count, overdue_count))
+
+        lines.append("\nGoi y hanh dong:")
+        if overdue_tasks:
+            lines.append("- Xu ly nhom viec qua han truoc, dac biet viec co uu tien cao.")
+        if risky_projects:
+            lines.append("- Hop nhanh voi quan ly du an sap den han de chot pham vi con lai.")
+        if employee_risks:
+            lines.append("- Can bang lai phan cong cho nhan vien co nhieu viec dang mo/qua han.")
+        if not (overdue_tasks or risky_projects or employee_risks):
+            lines.append("- He thong dang on dinh, tiep tuc theo doi deadline hang ngay.")
+
         return "\n".join(lines)
 
     def _handle_summary(self, room, entities):
@@ -481,8 +698,6 @@ class AIChatbotProcessor(models.AbstractModel):
     def _handle_stats(self):
         Task = self._task_model()
         Employee = self._employee_model()
-        by_status = Task.read_group([], ['id:count'], ['trang_thai'])
-        by_priority = Task.read_group([], ['id:count'], ['priority'])
         lines = [
             "Thong ke tong quan:",
             "- Nhan vien dang hoat dong: %s" % Employee.search_count([('trang_thai', '=', 'active')]),
@@ -496,13 +711,10 @@ class AIChatbotProcessor(models.AbstractModel):
             "Theo trang thai:",
         ]
         status_labels = dict(Task._fields['trang_thai'].selection)
-        for item in by_status:
-            status = item.get('trang_thai') or 'unknown'
-            lines.append("- %s: %s" % (status_labels.get(status, status), item.get('id_count', item.get('__count', 0))))
+        for status, label in Task._fields['trang_thai'].selection:
+            lines.append("- %s: %s" % (label, Task.search_count([('trang_thai', '=', status)])))
 
         lines.append("\nTheo uu tien:")
-        priority_labels = dict(Task._fields['priority'].selection)
-        for item in by_priority:
-            priority = item.get('priority') or 'unknown'
-            lines.append("- %s: %s" % (priority_labels.get(priority, priority), item.get('id_count', item.get('__count', 0))))
+        for priority, label in Task._fields['priority'].selection:
+            lines.append("- %s: %s" % (label, Task.search_count([('priority', '=', priority)])))
         return "\n".join(lines)

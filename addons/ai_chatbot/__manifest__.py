@@ -31,6 +31,7 @@ Vi du: @ai co bao nhieu cong viec? hoac @ai tom tat chat hom nay
         'security/ir.model.access.csv',
         'data/ai_user_data.xml',
         'views/chat_room_views.xml',
+        'views/ai_settings_views.xml',
     ],
     'assets': {
         'web.assets_backend': [
