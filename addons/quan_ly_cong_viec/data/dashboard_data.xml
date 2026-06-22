@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+  <data noupdate="1">
+    <record id="dashboard_nhan_su_main" model="nhan_su.dashboard">
+      <field name="name">Dashboard nhân sự</field>
+    </record>
+  </data>
+</odoo>

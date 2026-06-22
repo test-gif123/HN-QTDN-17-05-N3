@@ -49,7 +49,7 @@
                 <field name="created_by_id" readonly="1"/>
                 <field name="create_date" readonly="1"/>
                 <field name="active" invisible="1"/>
-                <field name="color" widget="color_picker"/>
+                <field name="color" widget="color"/>
               </group>
             </group>
 

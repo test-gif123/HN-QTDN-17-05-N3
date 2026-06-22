@@ -1,0 +1,88 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+  <data>
+    <record id="action_report_cong_viec_employee" model="ir.actions.report">
+      <field name="name">Báo cáo công việc theo nhân viên</field>
+      <field name="model">cong_viec</field>
+      <field name="report_type">qweb-pdf</field>
+      <field name="report_name">quan_ly_cong_viec.report_cong_viec_employee</field>
+      <field name="report_file">quan_ly_cong_viec.report_cong_viec_employee</field>
+      <field name="binding_model_id" ref="model_cong_viec"/>
+      <field name="binding_type">report</field>
+    </record>
+
+    <record id="action_report_nhan_su_summary" model="ir.actions.report">
+      <field name="name">Báo cáo tổng hợp cuối kỳ</field>
+      <field name="model">nhan_su.dashboard</field>
+      <field name="report_type">qweb-pdf</field>
+      <field name="report_name">quan_ly_cong_viec.report_nhan_su_summary</field>
+      <field name="report_file">quan_ly_cong_viec.report_nhan_su_summary</field>
+      <field name="binding_model_id" ref="model_nhan_su_dashboard"/>
+      <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_cong_viec_employee">
+      <t t-call="web.html_container">
+        <t t-call="web.external_layout">
+          <div class="page">
+            <h2>Báo cáo công việc theo nhân viên</h2>
+            <table class="table table-sm table-bordered">
+              <thead>
+                <tr>
+                  <th>Công việc</th>
+                  <th>Dự án</th>
+                  <th>Người thực hiện</th>
+                  <th>Phòng ban</th>
+                  <th>Hạn</th>
+                  <th>Ưu tiên</th>
+                  <th>Trạng thái</th>
+                  <th>Tiến độ</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr t-foreach="docs" t-as="task">
+                  <td><span t-field="task.name"/></td>
+                  <td><span t-field="task.du_an_id"/></td>
+                  <td><span t-field="task.assigned_to_id"/></td>
+                  <td><span t-field="task.phong_ban_id"/></td>
+                  <td><span t-field="task.ngay_ket_thuc"/></td>
+                  <td><span t-field="task.priority"/></td>
+                  <td><span t-field="task.trang_thai"/></td>
+                  <td><span t-field="task.tien_do"/>%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </t>
+      </t>
+    </template>
+
+    <template id="report_nhan_su_summary">
+      <t t-call="web.html_container">
+        <t t-call="web.external_layout">
+          <div class="page" t-foreach="docs" t-as="dashboard">
+            <h2>Báo cáo tổng hợp cuối kỳ</h2>
+            <table class="table table-sm table-bordered">
+              <tbody>
+                <tr><th>Tổng nhân viên</th><td><span t-field="dashboard.tong_nhan_vien"/></td></tr>
+                <tr><th>Đang làm việc</th><td><span t-field="dashboard.dang_lam_viec"/></td></tr>
+                <tr><th>Thử việc</th><td><span t-field="dashboard.thu_viec"/></td></tr>
+                <tr><th>Nghỉ việc</th><td><span t-field="dashboard.nghi_viec"/></td></tr>
+                <tr><th>Tổng công việc</th><td><span t-field="dashboard.tong_cong_viec"/></td></tr>
+                <tr><th>Công việc hoàn thành</th><td><span t-field="dashboard.cong_viec_hoan_thanh"/></td></tr>
+                <tr><th>Công việc quá hạn</th><td><span t-field="dashboard.cong_viec_qua_han"/></td></tr>
+                <tr><th>Tiến độ trung bình</th><td><span t-field="dashboard.tien_do_trung_binh"/>%</td></tr>
+              </tbody>
+            </table>
+            <h3>Thống kê phòng ban</h3>
+            <div t-field="dashboard.thong_ke_phong_ban_html"/>
+            <h3>Top nhân viên hoàn thành</h3>
+            <div t-field="dashboard.top_nhan_vien_html"/>
+            <h3>Cảnh báo quá hạn</h3>
+            <div t-field="dashboard.nhan_vien_qua_han_html"/>
+          </div>
+        </t>
+      </t>
+    </template>
+  </data>
+</odoo>

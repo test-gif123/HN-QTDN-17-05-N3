@@ -14,8 +14,8 @@
         - Thong bao tin nhan moi
         - Tich hop AI chatbot qua module ai_chatbot
     """,
-    'author': "My Company",
-    'website': "http://www.yourcompany.com",
+    'author': "HN-QTDN-17-05-N3",
+    'website': "https://github.com/test-gif123/HN-QTDN-17-05-N3",
     'category': 'Productivity',
     'version': '15.0.1.1.0',
     'license': 'LGPL-3',
@@ -44,3 +44,4 @@
     'application': True,
     'auto_install': False,
 }
+

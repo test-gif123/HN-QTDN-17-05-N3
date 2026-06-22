@@ -18,8 +18,8 @@ Cach su dung:
 Trong bat ky phong chat nao, go @ai truoc cau hoi.
 Vi du: @ai co bao nhieu cong viec? hoac @ai tom tat chat hom nay
     """,
-    'author': 'Your Company',
-    'website': 'https://www.yourcompany.com',
+    'author': 'HN-QTDN-17-05-N3',
+    'website': 'https://github.com/test-gif123/HN-QTDN-17-05-N3',
     'license': 'LGPL-3',
     'depends': [
         'base',
@@ -49,3 +49,4 @@ Vi du: @ai co bao nhieu cong viec? hoac @ai tom tat chat hom nay
     'application': False,
     'auto_install': False,
 }
+

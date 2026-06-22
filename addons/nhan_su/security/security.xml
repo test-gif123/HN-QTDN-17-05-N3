@@ -1,0 +1,34 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+  <data>
+    <record id="group_nhan_su_employee" model="res.groups">
+      <field name="name">Nhân viên</field>
+      <field name="category_id" ref="base.module_category_human_resources"/>
+      <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="group_nhan_su_manager" model="res.groups">
+      <field name="name">Quản lý nhân sự</field>
+      <field name="category_id" ref="base.module_category_human_resources"/>
+      <field name="implied_ids" eval="[(4, ref('nhan_su.group_nhan_su_employee'))]"/>
+    </record>
+
+    <record id="rule_nhan_vien_employee_read" model="ir.rule">
+      <field name="name">Nhân viên: xem hồ sơ nhân sự</field>
+      <field name="model_id" ref="model_nhan_vien"/>
+      <field name="domain_force">[(1, '=', 1)]</field>
+      <field name="groups" eval="[(4, ref('nhan_su.group_nhan_su_employee'))]"/>
+      <field name="perm_read" eval="True"/>
+      <field name="perm_write" eval="False"/>
+      <field name="perm_create" eval="False"/>
+      <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_nhan_vien_manager_all" model="ir.rule">
+      <field name="name">Quản lý nhân sự: toàn quyền hồ sơ</field>
+      <field name="model_id" ref="model_nhan_vien"/>
+      <field name="domain_force">[(1, '=', 1)]</field>
+      <field name="groups" eval="[(4, ref('nhan_su.group_nhan_su_manager'))]"/>
+    </record>
+  </data>
+</odoo>

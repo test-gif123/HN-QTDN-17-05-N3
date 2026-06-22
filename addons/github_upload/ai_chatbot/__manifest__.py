@@ -20,8 +20,8 @@ Cách sử dụng:
 Trong bất kỳ phòng chat nào, gõ @ai trước câu hỏi.
 Ví dụ: @ai có bao nhiêu task? hoặc @ai tóm tắt chat hôm nay
     """,
-    'author': 'Your Company',
-    'website': 'https://www.yourcompany.com',
+    'author': 'HN-QTDN-17-05-N3',
+    'website': 'https://github.com/test-gif123/HN-QTDN-17-05-N3',
     'license': 'LGPL-3',
     'depends': [
         'base',

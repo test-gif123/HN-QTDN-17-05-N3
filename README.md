@@ -804,7 +804,7 @@ Project này được phân phối dưới giấy phép **LGPL-3**. Xem file `LI
 ## 📧 Liên hệ & Hỗ trợ
 
 - **Email**: admin@example.com
-- **Website**: http://www.yourcompany.com
+- **Website**: https://github.com/test-gif123/HN-QTDN-17-05-N3
 
 ---
 
@@ -821,4 +821,5 @@ Project này được phân phối dưới giấy phép **LGPL-3**. Xem file `LI
 
 
     
+
 

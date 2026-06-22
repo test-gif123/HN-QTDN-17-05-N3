@@ -2,6 +2,12 @@
 <odoo>
   <data>
   <menuitem id="menu_cong_viec_root" name="Quản lý công việc" sequence="11"/>
+  <menuitem id="menu_nhan_su_dashboard" name="Dashboard nhân sự" parent="nhan_su.menu_root" sequence="0" action="action_nhan_su_dashboard"/>
   <menuitem id="menu_cong_viec" name="Công việc" parent="menu_cong_viec_root" sequence="1" action="action_cong_viec"/>
+  <menuitem id="menu_nhan_vien_progress" name="Tiến độ nhân viên" parent="menu_cong_viec_root" sequence="2" action="action_nhan_vien_progress"/>
+  <menuitem id="menu_cong_viec_analysis" name="Phân tích công việc" parent="menu_cong_viec_root" sequence="3" action="action_cong_viec_analysis"/>
+  <menuitem id="menu_cong_viec_department_analysis" name="Tiến độ theo phòng ban" parent="menu_cong_viec_root" sequence="4" action="action_cong_viec_department_analysis"/>
+  <menuitem id="menu_cong_viec_overdue_analysis" name="Việc quá hạn theo nhân viên" parent="menu_cong_viec_root" sequence="5" action="action_cong_viec_overdue_analysis"/>
+  <menuitem id="menu_qlcv_report_wizard" name="Báo cáo cuối kỳ" parent="menu_cong_viec_root" sequence="6" action="action_qlcv_report_wizard"/>
   </data>
 </odoo>

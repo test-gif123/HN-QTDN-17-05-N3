@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import logging
 import re
+import unicodedata
 from datetime import datetime, timedelta
 
 from odoo import models, fields, api
@@ -32,8 +33,20 @@ class AIChatbotProcessor(models.AbstractModel):
                 }
 
             clean_message = self._clean_message(message_content)
-            lower_message = clean_message.lower()
-            if self._has_any(lower_message, ['thong ke', 'tong quan', 'analytics', 'status', 'bao cao']):
+            lower_message = self._normalize_text(clean_message)
+            if self._has_any(lower_message, ['tien do']) and self._has_any(lower_message, ['nhan vien', 'employee']):
+                response = self._handle_employee_progress(clean_message)
+                intent = 'analytics'
+            elif self._has_any(lower_message, ['tien do']) and self._has_any(lower_message, ['du an', 'project']):
+                response = self._handle_project_progress(clean_message)
+                intent = 'analytics'
+            elif self._has_any(lower_message, ['phong ban']) and self._has_any(lower_message, ['qua han', 'tre han']):
+                response = self._handle_department_overdue()
+                intent = 'warning'
+            elif self._has_any(lower_message, ['du an']) and self._has_any(lower_message, ['deadline', 'sap het han', 'den han', 'qua han']):
+                response = self._handle_project_deadlines()
+                intent = 'warning'
+            elif self._has_any(lower_message, ['thong ke', 'tong quan', 'analytics', 'status', 'bao cao']):
                 response = self._handle_stats()
                 intent = 'analytics'
             elif self._has_any(lower_message, ['viec cua toi', 'task cua toi', 'my tasks', 'mytasks']):
@@ -76,6 +89,11 @@ class AIChatbotProcessor(models.AbstractModel):
     def _clean_message(self, message):
         return re.sub(r'@ai\s*', '', message or '', flags=re.IGNORECASE).strip()
 
+    def _normalize_text(self, text):
+        normalized = unicodedata.normalize('NFD', text or '')
+        ascii_text = ''.join(ch for ch in normalized if unicodedata.category(ch) != 'Mn')
+        return ascii_text.replace('đ', 'd').replace('Đ', 'D').lower()
+
     def _has_any(self, text, keywords):
         return any(keyword in text for keyword in keywords)
 
@@ -94,12 +112,30 @@ class AIChatbotProcessor(models.AbstractModel):
     def _format_task(self, task):
         assignee = task.assigned_to_id.name if task.assigned_to_id else 'Chua gan'
         deadline = task.ngay_ket_thuc.strftime('%d/%m/%Y') if task.ngay_ket_thuc else 'Chua co han'
-        return '- %s | %s | %s | %s' % (
+        project = task.du_an_id.name if 'du_an_id' in task._fields and task.du_an_id else 'Khong co du an'
+        return '- %s | %s | %s | %s | %s' % (
             task.name,
             assignee,
+            project,
             dict(task._fields['priority'].selection).get(task.priority, task.priority),
             deadline,
         )
+
+    def _find_employee_from_message(self, message):
+        normalized = self._normalize_text(message)
+        employees = self._employee_model().search([])
+        for employee in employees:
+            if employee.name and self._normalize_text(employee.name) in normalized:
+                return employee
+        return False
+
+    def _find_project_from_message(self, message):
+        normalized = self._normalize_text(message)
+        projects = self.env['du_an'].sudo().search([])
+        for project in projects:
+            if project.name and self._normalize_text(project.name) in normalized:
+                return project
+        return False
 
     def _handle_question(self, message, entities):
         lower_message = message.lower()
@@ -149,6 +185,101 @@ class AIChatbotProcessor(models.AbstractModel):
             return "Hien khong co cong viec dang mo."
         lines = ["Danh sach cong viec dang phan cong:"]
         lines += [self._format_task(task) for task in tasks]
+        return "\n".join(lines)
+
+    def _handle_employee_progress(self, message):
+        employee = self._find_employee_from_message(message)
+        if not employee:
+            top = self._employee_model().search([('tong_cong_viec', '>', 0)], order='tien_do_cong_viec desc', limit=8)
+            if not top:
+                return "Chua co du lieu tien do nhan vien."
+            lines = ["Tien do nhan vien noi bat:"]
+            for item in top:
+                lines.append("- %s: %s%% | %s/%s hoan thanh | %s qua han" % (
+                    item.name,
+                    item.tien_do_cong_viec,
+                    item.cv_hoan_thanh,
+                    item.tong_cong_viec,
+                    item.cv_qua_han,
+                ))
+            lines.append("\nBan co the hoi: @ai tien do Nguyen Van An")
+            return "\n".join(lines)
+
+        tasks = self._task_model().search([('assigned_to_id', '=', employee.id)], order='ngay_ket_thuc asc')
+        lines = [
+            "Tien do cua %s:" % employee.name,
+            "- Phong ban: %s" % (employee.phong_ban_id.name or 'Chua co'),
+            "- Tong cong viec: %s" % employee.tong_cong_viec,
+            "- Hoan thanh: %s" % employee.cv_hoan_thanh,
+            "- Dang lam: %s" % employee.cv_dang_lam,
+            "- Dang danh gia: %s" % employee.cv_danh_gia,
+            "- Chua bat dau: %s" % employee.cv_chua_bat_dau,
+            "- Qua han: %s" % employee.cv_qua_han,
+            "- Tien do: %s%%" % employee.tien_do_cong_viec,
+        ]
+        if tasks:
+            lines.append("\nCong viec gan day:")
+            lines += [self._format_task(task) for task in tasks[:8]]
+        return "\n".join(lines)
+
+    def _handle_department_overdue(self):
+        Task = self._task_model()
+        today = fields.Date.context_today(self)
+        departments = self.env['phong_ban'].sudo().search([], order='name')
+        rows = []
+        for department in departments:
+            count = Task.search_count([
+                ('phong_ban_id', '=', department.id),
+                ('ngay_ket_thuc', '<', today),
+                ('trang_thai', 'not in', ['done', 'cancelled']),
+            ])
+            if count:
+                rows.append((department.name, count))
+        if not rows:
+            return "Khong co phong ban nao co cong viec qua han."
+        rows.sort(key=lambda item: item[1], reverse=True)
+        lines = ["Phong ban co cong viec qua han:"]
+        lines += ["- %s: %s viec qua han" % row for row in rows]
+        return "\n".join(lines)
+
+    def _handle_project_progress(self, message):
+        project = self._find_project_from_message(message)
+        Project = self.env['du_an'].sudo()
+        projects = project if project else Project.search([], order='ngay_ket_thuc asc')
+        if not project:
+            projects = projects.sorted(lambda item: (-item.tien_do, item.ngay_ket_thuc or fields.Date.today()))[:8]
+        if not projects:
+            return "Chua co du lieu du an."
+        lines = ["Tien do du an:"]
+        for item in projects:
+            lines.append("- %s: %s%% | %s/%s cong viec | Trang thai: %s | Han: %s" % (
+                item.name,
+                item.tien_do,
+                item.so_cong_viec_hoan_thanh,
+                item.so_cong_viec,
+                dict(item._fields['trang_thai'].selection).get(item.trang_thai, item.trang_thai),
+                item.ngay_ket_thuc.strftime('%d/%m/%Y') if item.ngay_ket_thuc else 'Chua co',
+            ))
+        return "\n".join(lines)
+
+    def _handle_project_deadlines(self):
+        Project = self.env['du_an'].sudo()
+        today = fields.Date.context_today(self)
+        projects = Project.search([
+            ('trang_thai', 'not in', ['done', 'cancelled']),
+            ('ngay_ket_thuc', '<=', today + timedelta(days=14)),
+        ], order='ngay_ket_thuc asc', limit=10)
+        if not projects:
+            return "Khong co du an nao sap den han trong 14 ngay."
+        lines = ["Du an sap den han hoac qua han:"]
+        for project in projects:
+            overdue = project.ngay_ket_thuc < today if project.ngay_ket_thuc else False
+            lines.append("- %s | Han: %s | Tien do: %s%% | %s" % (
+                project.name,
+                project.ngay_ket_thuc.strftime('%d/%m/%Y') if project.ngay_ket_thuc else 'Chua co',
+                project.tien_do,
+                'QUA HAN' if overdue else 'Sap den han',
+            ))
         return "\n".join(lines)
 
     def _handle_summary(self, room, entities):
@@ -206,7 +337,8 @@ class AIChatbotProcessor(models.AbstractModel):
         }
         deadline = self._parse_deadline(entities.get('deadline')) or (fields.Date.context_today(self) + timedelta(days=7))
 
-        task = self._task_model().create({
+        project = self._find_project_from_message(message)
+        task_vals = {
             'name': title,
             'mo_ta': 'Tao tu AI chat: %s' % message,
             'assigned_to_id': sender_id or False,
@@ -214,15 +346,21 @@ class AIChatbotProcessor(models.AbstractModel):
             'ngay_ket_thuc': deadline,
             'trang_thai': 'todo',
             'priority': priority_map.get(priority, 'medium'),
-        })
+        }
+        if project:
+            task_vals['du_an_id'] = project.id
+
+        task = self._task_model().create(task_vals)
         return (
             "Da tao cong viec moi:\n"
             "- Ten: %s\n"
+            "- Du an: %s\n"
             "- Nguoi phu trach: %s\n"
             "- Han: %s\n"
             "- Uu tien: %s"
         ) % (
             task.name,
+            task.du_an_id.name if 'du_an_id' in task._fields and task.du_an_id else 'Khong co',
             task.assigned_to_id.name if task.assigned_to_id else 'Chua gan',
             task.ngay_ket_thuc.strftime('%d/%m/%Y'),
             dict(task._fields['priority'].selection).get(task.priority, task.priority),

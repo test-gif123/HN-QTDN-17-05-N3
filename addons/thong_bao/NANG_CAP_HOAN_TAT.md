@@ -1,4 +1,4 @@
-# 🎉 NÂNG CẤP MODULE THÔNG BÁO - HOÀN TẤT
+﻿# 🎉 NÂNG CẤP MODULE THÔNG BÁO - HOÀN TẤT
 
 ## ✅ Trạng Thái: HOÀN THÀNH 100%
 
@@ -369,7 +369,7 @@ Special thanks to:
 ## 📞 Support
 
 Nếu cần hỗ trợ:
-- 📧 Email: support@yourcompany.com
+- 📧 Email: support@hn-qtdn.local
 - 🐛 Issues: GitHub Issues
 - 📚 Docs: Module README
 
@@ -394,3 +394,4 @@ Nếu cần hỗ trợ:
 **License:** LGPL-3  
 
 Made with ❤️ and ☕
+

@@ -368,7 +368,7 @@ SELECT * FROM ir_module_module WHERE name = 'thong_bao';
 ```
 
 3. **Contact Support**
-- Email: support@yourcompany.com
+- Email: https://github.com/test-gif123/HN-QTDN-17-05-N3
 - Phone: +84 xxx xxx xxx
 
 ---

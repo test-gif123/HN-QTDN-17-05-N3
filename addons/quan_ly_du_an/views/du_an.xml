@@ -10,9 +10,9 @@
     <field name="arch" type="xml">
       <form string="Dự án">
         <header>
-          <!-- <button name="action_planning" string="Lập kế hoạch" type="object"
+          <button name="action_planning" string="Lập kế hoạch" type="object"
                   attrs="{'invisible': [('trang_thai', '!=', 'draft')]}"
-                  class="btn-secondary"/> -->
+                  class="btn-secondary"/>
           <button name="action_start" string="Bắt đầu" type="object"
                   attrs="{'invisible': [('trang_thai', 'not in', ['draft', 'planning'])]}"
                   class="oe_highlight"/>
@@ -22,9 +22,9 @@
           <button name="action_complete" string="Hoàn thành" type="object"
                   attrs="{'invisible': [('trang_thai', '!=', 'review')]}"
                   class="oe_highlight"/>
-          <!-- <button name="action_draft" string="Về nháp" type="object"
+          <button name="action_draft" string="Về nháp" type="object"
                   attrs="{'invisible': [('trang_thai', 'not in', ['planning', 'cancelled'])]}"
-                  class="btn-secondary"/> -->
+                  class="btn-secondary"/>
           <button name="action_cancel" string="Hủy dự án" type="object"
                   attrs="{'invisible': [('trang_thai', 'not in', ['draft', 'planning', 'in_progress', 'review'])]}"
                   class="btn-secondary"/>
@@ -34,7 +34,7 @@
         <sheet>
           <field name="is_overdue" invisible="1"/>
           <!-- Smart Buttons -->
-          <!-- <div class="oe_button_box" name="button_box">
+          <div class="oe_button_box" name="button_box">
             <button name="action_view_cong_viec" type="object"
                     class="oe_stat_button" icon="fa-tasks">
               <div class="o_field_widget o_stat_info">
@@ -56,7 +56,7 @@
                 <span class="o_stat_text">Đang làm</span>
               </div>
             </button>
-          </div> -->
+          </div>
 
           <!-- Overdue Warning -->
           <div class="alert alert-danger" role="alert"
@@ -114,10 +114,9 @@
               </group>
             </page>
             <page string="💼 Công việc" name="tasks">
-              <!-- Tab này được mở rộng bởi module quan_ly_cong_viec -->
               <div class="alert alert-info" role="alert">
                 <i class="fa fa-info-circle"/>
-                Cài đặt module <strong>Quản lý công việc</strong> để xem danh sách công việc ngay tại đây.
+                Dùng nút <strong>Công việc</strong> phía trên để xem và tạo công việc thuộc dự án này.
               </div>
             </page>
             <page string="📌 Ghi chú" name="notes">
@@ -191,7 +190,7 @@
                     <strong><field name="name"/></strong>
                   </div>
                   <div class="o_secondary text-muted">
-                    <i class="fa fa-user-o"/> <field name="quan_ly_id"/>
+                    <i class="fa fa-user-o" title="Quản lý dự án"/> <field name="quan_ly_id"/>
                   </div>
                 </div>
                 <div class="o_dropdown_kanban dropdown">
@@ -210,7 +209,7 @@
                 <div class="o_kanban_card_body">
                   <!-- Dates -->
                   <div class="text-muted mb4">
-                    <i class="fa fa-calendar"/>
+                    <i class="fa fa-calendar" title="Thời gian dự án"/>
                     <field name="ngay_bat_dau"/> →
                     <field name="ngay_ket_thuc"/>
                   </div>
@@ -235,7 +234,7 @@
                   <!-- Task count -->
                   <div>
                     <span class="badge badge-pill badge-secondary">
-                      <i class="fa fa-tasks"/> <field name="so_cong_viec"/> công việc
+                      <i class="fa fa-tasks" title="Công việc"/> <field name="so_cong_viec"/> công việc
                     </span>
                   </div>
                 </div>
@@ -289,7 +288,7 @@
     <field name="res_model">du_an</field>
     <field name="view_mode">kanban,tree,form</field>
     <field name="search_view_id" ref="du_an_search"/>
-    <field name="context">{'search_default_active_projects': 1}</field>
+    <field name="context">{}</field>
     <field name="help" type="html">
       <p class="o_view_nocontent_smiling_face">Tạo dự án mới</p>
       <p>Quản lý các dự án của công ty. Theo dõi tiến độ, phân công công việc và đánh giá kết quả.</p>

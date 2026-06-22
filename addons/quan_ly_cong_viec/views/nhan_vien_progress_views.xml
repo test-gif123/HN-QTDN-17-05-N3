@@ -1,0 +1,160 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+  <data>
+    <record id="view_nhan_vien_form_progress_inherit" model="ir.ui.view">
+      <field name="name">nhan_vien.form.progress.inherit</field>
+      <field name="model">nhan_vien</field>
+      <field name="inherit_id" ref="nhan_su.view_nhan_vien_form"/>
+      <field name="arch" type="xml">
+        <xpath expr="//sheet/group[field[@name='ghi_chu']]" position="before">
+          <group string="📊 Tiến độ công việc">
+            <group>
+              <field name="tien_do_cong_viec" widget="progressbar" readonly="1"/>
+              <field name="ty_le_qua_han" widget="progressbar" readonly="1"/>
+              <field name="tong_cong_viec" readonly="1"/>
+              <field name="cv_qua_han" readonly="1"/>
+            </group>
+            <group>
+              <field name="cv_chua_bat_dau" readonly="1"/>
+              <field name="cv_dang_lam" readonly="1"/>
+              <field name="cv_danh_gia" readonly="1"/>
+              <field name="cv_hoan_thanh" readonly="1"/>
+              <field name="cv_bi_chan" readonly="1"/>
+              <field name="cv_da_huy" readonly="1"/>
+            </group>
+          </group>
+        </xpath>
+      </field>
+    </record>
+
+    <record id="view_nhan_vien_kanban_progress_inherit" model="ir.ui.view">
+      <field name="name">nhan_vien.kanban.progress.inherit</field>
+      <field name="model">nhan_vien</field>
+      <field name="inherit_id" ref="nhan_su.view_nhan_vien_kanban"/>
+      <field name="arch" type="xml">
+        <xpath expr="//kanban" position="inside">
+          <field name="tong_cong_viec"/>
+          <field name="cv_hoan_thanh"/>
+          <field name="cv_qua_han"/>
+          <field name="tien_do_cong_viec"/>
+        </xpath>
+        <xpath expr="//t[@t-name='kanban-box']//ul" position="after">
+          <div class="mt8" t-if="record.tong_cong_viec and record.tong_cong_viec.raw_value">
+            <div class="d-flex justify-content-between small text-muted">
+              <span>
+                <i class="fa fa-tasks mr4" title="Công việc"/>
+                <t t-esc="record.cv_hoan_thanh.raw_value"/>/<t t-esc="record.tong_cong_viec.raw_value"/> việc
+              </span>
+              <strong><t t-esc="record.tien_do_cong_viec.raw_value"/>%</strong>
+            </div>
+            <div class="progress mt4" style="height: 6px;">
+              <div class="progress-bar bg-success"
+                   role="progressbar"
+                   t-attf-style="width: #{record.tien_do_cong_viec.raw_value}%"/>
+            </div>
+            <span t-if="record.cv_qua_han and record.cv_qua_han.raw_value"
+                  class="badge badge-danger mt4">
+              <i class="fa fa-exclamation-triangle" title="Quá hạn"/>
+              <t t-esc="record.cv_qua_han.raw_value"/> quá hạn
+            </span>
+          </div>
+        </xpath>
+      </field>
+    </record>
+
+    <record id="view_nhan_vien_tree_progress" model="ir.ui.view">
+      <field name="name">nhan_vien.tree.progress</field>
+      <field name="model">nhan_vien</field>
+      <field name="arch" type="xml">
+        <tree string="Tiến độ nhân viên"
+              decoration-success="tien_do_cong_viec &gt;= 80"
+              decoration-warning="tien_do_cong_viec &lt; 80 and tien_do_cong_viec &gt;= 50"
+              decoration-danger="cv_qua_han &gt; 0 or (tong_cong_viec &gt; 0 and tien_do_cong_viec &lt; 50)"
+              decoration-muted="tong_cong_viec == 0">
+          <field name="name"/>
+          <field name="phong_ban_id"/>
+          <field name="chuc_vu_id"/>
+          <field name="tong_cong_viec"/>
+          <field name="cv_hoan_thanh"/>
+          <field name="cv_dang_lam"/>
+          <field name="cv_chua_bat_dau"/>
+          <field name="cv_bi_chan"/>
+          <field name="cv_qua_han"/>
+          <field name="tien_do_cong_viec" widget="progressbar"/>
+        </tree>
+      </field>
+    </record>
+
+    <record id="view_nhan_vien_graph_progress" model="ir.ui.view">
+      <field name="name">nhan_vien.graph.progress</field>
+      <field name="model">nhan_vien</field>
+      <field name="arch" type="xml">
+        <graph string="Biểu đồ tiến độ nhân viên" type="bar" stacked="True">
+          <field name="name" type="row"/>
+          <field name="cv_hoan_thanh" type="measure"/>
+          <field name="cv_dang_lam" type="measure"/>
+          <field name="cv_danh_gia" type="measure"/>
+          <field name="cv_chua_bat_dau" type="measure"/>
+          <field name="cv_bi_chan" type="measure"/>
+        </graph>
+      </field>
+    </record>
+
+    <record id="view_nhan_vien_pivot_progress" model="ir.ui.view">
+      <field name="name">nhan_vien.pivot.progress</field>
+      <field name="model">nhan_vien</field>
+      <field name="arch" type="xml">
+        <pivot string="Phân tích tiến độ nhân viên">
+          <field name="phong_ban_id" type="row"/>
+          <field name="name" type="row"/>
+          <field name="tong_cong_viec" type="measure"/>
+          <field name="cv_hoan_thanh" type="measure"/>
+          <field name="cv_dang_lam" type="measure"/>
+          <field name="cv_chua_bat_dau" type="measure"/>
+          <field name="cv_qua_han" type="measure"/>
+          <field name="tien_do_cong_viec" type="measure"/>
+        </pivot>
+      </field>
+    </record>
+
+    <record id="nhan_vien_progress_search" model="ir.ui.view">
+      <field name="name">nhan_vien.progress.search</field>
+      <field name="model">nhan_vien</field>
+      <field name="arch" type="xml">
+        <search string="Tìm kiếm tiến độ nhân viên">
+          <field name="name"/>
+          <field name="phong_ban_id"/>
+          <field name="chuc_vu_id"/>
+          <separator/>
+          <filter name="has_tasks" string="Có công việc" domain="[('tong_cong_viec', '&gt;', 0)]"/>
+          <filter name="overdue" string="Có việc quá hạn" domain="[('cv_qua_han', '&gt;', 0)]"/>
+          <filter name="high_progress" string="Tiến độ tốt" domain="[('tien_do_cong_viec', '&gt;=', 80)]"/>
+          <separator/>
+          <group expand="0" string="Nhóm theo">
+            <filter name="group_phong_ban" string="Phòng ban" context="{'group_by': 'phong_ban_id'}"/>
+            <filter name="group_chuc_vu" string="Chức vụ" context="{'group_by': 'chuc_vu_id'}"/>
+          </group>
+        </search>
+      </field>
+    </record>
+
+    <record id="action_nhan_vien_progress" model="ir.actions.act_window">
+      <field name="name">Tiến độ nhân viên</field>
+      <field name="res_model">nhan_vien</field>
+      <field name="view_mode">graph,pivot,tree,form</field>
+      <field name="view_ids" eval="[
+        (5, 0, 0),
+        (0, 0, {'view_mode': 'graph', 'view_id': ref('view_nhan_vien_graph_progress')}),
+        (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_nhan_vien_pivot_progress')}),
+        (0, 0, {'view_mode': 'tree', 'view_id': ref('view_nhan_vien_tree_progress')}),
+        (0, 0, {'view_mode': 'form', 'view_id': ref('nhan_su.view_nhan_vien_form')})
+      ]"/>
+      <field name="search_view_id" ref="nhan_vien_progress_search"/>
+      <field name="context">{'search_default_has_tasks': 1}</field>
+      <field name="help" type="html">
+        <p class="o_view_nocontent_smiling_face">Chưa có dữ liệu tiến độ</p>
+        <p>Phân công công việc cho nhân viên để xem biểu đồ tiến độ, số việc hoàn thành và số việc quá hạn.</p>
+      </field>
+    </record>
+  </data>
+</odoo>

@@ -8,18 +8,21 @@
     <field name="arch" type="xml">
       <form string="Nhân viên">
         <header>
-          <!-- <button name="action_kich_hoat" string="Kích hoạt" type="object"
+          <button name="action_create_user" string="Tạo tài khoản" type="object"
+                  attrs="{'invisible': [('user_id', '!=', False)]}"
+                  class="oe_highlight"/>
+          <button name="action_kich_hoat" string="Kích hoạt" type="object"
                   attrs="{'invisible': [('trang_thai', '=', 'active')]}"
                   class="oe_highlight"/>
           <button name="action_nghi_viec" string="Nghỉ việc" type="object"
                   attrs="{'invisible': [('trang_thai', '=', 'inactive')]}"
-                  class="btn-secondary"/> -->
+                  class="btn-secondary"/>
           <field name="trang_thai" widget="statusbar"
                  statusbar_visible="active,probation,inactive"/>
         </header>
         <sheet>
           <!-- Smart Buttons -->
-          <!-- <div class="oe_button_box" name="button_box">
+          <div class="oe_button_box" name="button_box">
             <button name="action_view_du_an" type="object"
                     class="oe_stat_button" icon="fa-briefcase"
                     attrs="{'invisible': [('so_du_an', '=', 0)]}">
@@ -30,7 +33,7 @@
                     attrs="{'invisible': [('so_cong_viec', '=', 0)]}">
               <field name="so_cong_viec" widget="statinfo" string="Công việc"/>
             </button>
-          </div> -->
+          </div>
           <!-- Avatar + Title -->
           <field name="image" widget="image" class="oe_avatar" options="{'preview_image': 'image_small'}"/>
           <div class="oe_title">
@@ -116,6 +119,7 @@
     <field name="model">nhan_vien</field>
     <field name="arch" type="xml">
       <kanban class="o_kanban_mobile" quick_create="false">
+        <field name="id"/>
         <field name="name"/>
         <field name="phong_ban_id"/>
         <field name="chuc_vu_id"/>
@@ -127,6 +131,7 @@
           <t t-name="kanban-box">
             <div class="oe_kanban_card oe_kanban_global_click o_kanban_record_has_image_fill">
               <div class="o_kanban_image_fill_left d-none d-md-block"
+                   t-if="record.id"
                    t-attf-style="background-image:url('#{kanban_image('nhan_vien', 'image_small', record.id.raw_value)}')">
               </div>
               <div class="oe_kanban_details">
@@ -139,14 +144,14 @@
                   </span>
                 </div>
                 <ul>
-                  <li t-if="record.phong_ban_id.raw_value">
-                    <i class="fa fa-building-o mr4"/> <field name="phong_ban_id"/>
+                  <li t-if="record.phong_ban_id and record.phong_ban_id.raw_value">
+                    <i class="fa fa-building-o mr4" title="Phòng ban"/> <field name="phong_ban_id"/>
                   </li>
-                  <li t-if="record.email.raw_value">
-                    <i class="fa fa-envelope-o mr4"/> <field name="email"/>
+                  <li t-if="record.email and record.email.raw_value">
+                    <i class="fa fa-envelope-o mr4" title="Email"/> <field name="email"/>
                   </li>
-                  <li t-if="record.so_dien_thoai.raw_value">
-                    <i class="fa fa-phone mr4"/> <field name="so_dien_thoai"/>
+                  <li t-if="record.so_dien_thoai and record.so_dien_thoai.raw_value">
+                    <i class="fa fa-phone mr4" title="Điện thoại"/> <field name="so_dien_thoai"/>
                   </li>
                 </ul>
               </div>
@@ -201,11 +206,11 @@
     <field name="arch" type="xml">
       <form string="Phòng ban">
         <sheet>
-          <!-- <div class="oe_button_box" name="button_box">
+          <div class="oe_button_box" name="button_box">
             <button class="oe_stat_button" icon="fa-users" type="object" name="action_view_nhan_vien">
               <field name="so_nhan_vien" widget="statinfo" string="Nhân viên"/>
             </button>
-          </div> -->
+          </div>
           <div class="oe_title">
             <h1><field name="name" placeholder="Tên phòng ban..."/></h1>
           </div>

@@ -369,7 +369,7 @@ Special thanks to:
 ## 📞 Support
 
 Nếu cần hỗ trợ:
-- 📧 Email: support@yourcompany.com
+- Email: https://github.com/test-gif123/HN-QTDN-17-05-N3
 - 🐛 Issues: GitHub Issues
 - 📚 Docs: Module README
 

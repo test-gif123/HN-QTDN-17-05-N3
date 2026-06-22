@@ -1,2 +1,9 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_cong_viec,access cong_viec,model_cong_viec,base.group_user,1,1,1,1
+access_cong_viec_employee,access cong_viec employee,model_cong_viec,nhan_su.group_nhan_su_employee,1,1,1,0
+access_cong_viec_hr_manager,access cong_viec hr manager,model_cong_viec,nhan_su.group_nhan_su_manager,1,1,1,1
+access_cong_viec_project_manager,access cong_viec project manager,model_cong_viec,quan_ly_du_an.group_du_an_manager,1,1,1,1
+access_cong_viec_system,access cong_viec system,model_cong_viec,base.group_system,1,1,1,1
+access_nhan_su_dashboard_employee,access nhan_su dashboard employee,model_nhan_su_dashboard,nhan_su.group_nhan_su_employee,1,0,0,0
+access_nhan_su_dashboard_manager,access nhan_su dashboard manager,model_nhan_su_dashboard,nhan_su.group_nhan_su_manager,1,1,1,0
+access_nhan_su_dashboard_system,access nhan_su dashboard system,model_nhan_su_dashboard,base.group_system,1,1,1,1
+access_qlcv_report_wizard_employee,access qlcv report wizard employee,model_qlcv_report_wizard,nhan_su.group_nhan_su_employee,1,1,1,0

@@ -1,0 +1,52 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+  <data>
+    <record id="action_report_du_an_progress" model="ir.actions.report">
+      <field name="name">Báo cáo tiến độ dự án</field>
+      <field name="model">du_an</field>
+      <field name="report_type">qweb-pdf</field>
+      <field name="report_name">quan_ly_du_an.report_du_an_progress</field>
+      <field name="report_file">quan_ly_du_an.report_du_an_progress</field>
+      <field name="binding_model_id" ref="model_du_an"/>
+      <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_du_an_progress">
+      <t t-call="web.html_container">
+        <t t-call="web.external_layout">
+          <div class="page">
+            <h2>Báo cáo tiến độ dự án</h2>
+            <table class="table table-sm table-bordered">
+              <thead>
+                <tr>
+                  <th>Dự án</th>
+                  <th>Quản lý</th>
+                  <th>Bắt đầu</th>
+                  <th>Kết thúc</th>
+                  <th>Tổng CV</th>
+                  <th>Hoàn thành</th>
+                  <th>Đang làm</th>
+                  <th>Tiến độ</th>
+                  <th>Trạng thái</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr t-foreach="docs" t-as="project">
+                  <td><span t-field="project.name"/></td>
+                  <td><span t-field="project.quan_ly_id"/></td>
+                  <td><span t-field="project.ngay_bat_dau"/></td>
+                  <td><span t-field="project.ngay_ket_thuc"/></td>
+                  <td><span t-field="project.so_cong_viec"/></td>
+                  <td><span t-field="project.so_cong_viec_hoan_thanh"/></td>
+                  <td><span t-field="project.so_cong_viec_dang_lam"/></td>
+                  <td><span t-field="project.tien_do"/>%</td>
+                  <td><span t-field="project.trang_thai"/></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </t>
+      </t>
+    </template>
+  </data>
+</odoo>

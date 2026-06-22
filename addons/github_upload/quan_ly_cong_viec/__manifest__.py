@@ -6,8 +6,8 @@
 
     'description': "Module quản lý công việc và các chức năng liên quan.",
 
-    'author': "My Company",
-    'website': "http://www.yourcompany.com",
+    'author': "HN-QTDN-17-05-N3",
+    'website': "https://github.com/test-gif123/HN-QTDN-17-05-N3",
 
     'category': 'Project',
     'version': '0.1',

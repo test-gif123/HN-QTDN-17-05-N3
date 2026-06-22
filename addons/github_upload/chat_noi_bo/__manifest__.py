@@ -18,8 +18,8 @@
         
         Phiên bản 1.0
     """,
-    'author': "My Company",
-    'website': "http://www.yourcompany.com",
+    'author': "HN-QTDN-17-05-N3",
+    'website': "https://github.com/test-gif123/HN-QTDN-17-05-N3",
     'category': 'Productivity',
     'version': '1.0.0',
     'license': 'LGPL-3',

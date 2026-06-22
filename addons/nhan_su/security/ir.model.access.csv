@@ -1,4 +1,10 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_nhan_vien,access nhan_vien,model_nhan_vien,base.group_user,1,1,1,1
-access_phong_ban,access phong_ban,model_phong_ban,base.group_user,1,1,1,1
-access_chuc_vu,access chuc_vu,model_chuc_vu,base.group_user,1,1,1,1
+access_nhan_vien_employee,access nhan_vien employee,model_nhan_vien,nhan_su.group_nhan_su_employee,1,0,0,0
+access_nhan_vien_manager,access nhan_vien manager,model_nhan_vien,nhan_su.group_nhan_su_manager,1,1,1,1
+access_nhan_vien_system,access nhan_vien system,model_nhan_vien,base.group_system,1,1,1,1
+access_phong_ban_employee,access phong_ban employee,model_phong_ban,nhan_su.group_nhan_su_employee,1,0,0,0
+access_phong_ban_manager,access phong_ban manager,model_phong_ban,nhan_su.group_nhan_su_manager,1,1,1,1
+access_phong_ban_system,access phong_ban system,model_phong_ban,base.group_system,1,1,1,1
+access_chuc_vu_employee,access chuc_vu employee,model_chuc_vu,nhan_su.group_nhan_su_employee,1,0,0,0
+access_chuc_vu_manager,access chuc_vu manager,model_chuc_vu,nhan_su.group_nhan_su_manager,1,1,1,1
+access_chuc_vu_system,access chuc_vu system,model_chuc_vu,base.group_system,1,1,1,1

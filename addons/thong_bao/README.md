@@ -1,4 +1,4 @@
-# 📬 Module Thông Báo - Odoo
+﻿# 📬 Module Thông Báo - Odoo
 
 Module quản lý thông báo thông minh với giao diện hiện đại cho hệ thống Odoo.
 
@@ -363,7 +363,7 @@ Module này được phát hành dưới giấy phép [LGPL-3](LICENSE).
 
 Nếu bạn gặp vấn đề hoặc có câu hỏi:
 
-- 📧 Email: support@yourcompany.com
+- 📧 Email: support@hn-qtdn.local
 - 🐛 Issues: [GitHub Issues](https://github.com/yourrepo/issues)
 - 📚 Documentation: [Wiki](https://github.com/yourrepo/wiki)
 
@@ -385,3 +385,4 @@ Nếu bạn gặp vấn đề hoặc có câu hỏi:
 ---
 
 Made with ❤️ by Your Team
+

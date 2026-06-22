@@ -23,8 +23,8 @@
         
         Phiên bản 2.0 - Nâng cấp toàn diện
     """,
-    'author': "My Company",
-    'website': "http://www.yourcompany.com",
+    'author': "HN-QTDN-17-05-N3",
+    'website': "https://github.com/test-gif123/HN-QTDN-17-05-N3",
     'category': 'Productivity',
     'version': '2.0.0',
     'license': 'LGPL-3',
@@ -36,8 +36,11 @@
         'quan_ly_du_an'
     ],
     'data': [
+        'security/security.xml',
         'security/ir.model.access.csv',
+        'data/thong_bao_data.xml',
         'views/thong_bao.xml',
+        'views/related_buttons.xml',
         'views/menu.xml',
     ],
     'assets': {
@@ -49,4 +52,5 @@
     'application': True,
     'auto_install': False,
 }
+
 

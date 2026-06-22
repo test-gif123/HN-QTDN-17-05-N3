@@ -4,4 +4,3 @@ from . import nhan_vien_extend
 from . import cong_viec_extend
 from . import du_an_extend
 from . import hr_employee_extend
-from . import project_extend

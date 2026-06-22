@@ -220,7 +220,7 @@ LGPL-3
 
 ## 👨‍💻 Author
 
-Your Company - 2026
+HN-QTDN-17-05-N3 - 2026
 
 ---
 

@@ -363,7 +363,7 @@ Module này được phát hành dưới giấy phép [LGPL-3](LICENSE).
 
 Nếu bạn gặp vấn đề hoặc có câu hỏi:
 
-- 📧 Email: support@yourcompany.com
+- Email: https://github.com/test-gif123/HN-QTDN-17-05-N3
 - 🐛 Issues: [GitHub Issues](https://github.com/yourrepo/issues)
 - 📚 Documentation: [Wiki](https://github.com/yourrepo/wiki)
 

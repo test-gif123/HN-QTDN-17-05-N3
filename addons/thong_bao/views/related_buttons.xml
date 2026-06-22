@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+  <data>
+    <record id="view_nhan_vien_form_inherit_notifications" model="ir.ui.view">
+      <field name="name">nhan_vien.form.notifications</field>
+      <field name="model">nhan_vien</field>
+      <field name="inherit_id" ref="nhan_su.view_nhan_vien_form"/>
+      <field name="arch" type="xml">
+        <xpath expr="//div[@name='button_box']" position="inside">
+          <button name="action_view_notifications" type="object"
+                  class="oe_stat_button" icon="fa-bell"
+                  attrs="{'invisible': [('notification_count', '=', 0)]}">
+            <field name="notification_count" widget="statinfo" string="Thông báo"/>
+          </button>
+        </xpath>
+      </field>
+    </record>
+
+    <record id="view_du_an_form_inherit_notifications" model="ir.ui.view">
+      <field name="name">du_an.form.notifications</field>
+      <field name="model">du_an</field>
+      <field name="inherit_id" ref="quan_ly_du_an.view_du_an_form"/>
+      <field name="arch" type="xml">
+        <xpath expr="//div[@name='button_box']" position="inside">
+          <button name="action_view_notifications" type="object"
+                  class="oe_stat_button" icon="fa-bell"
+                  attrs="{'invisible': [('notification_count', '=', 0)]}">
+            <field name="notification_count" widget="statinfo" string="Thông báo"/>
+          </button>
+        </xpath>
+      </field>
+    </record>
+
+    <record id="view_cong_viec_form_inherit_notifications" model="ir.ui.view">
+      <field name="name">cong_viec.form.notifications</field>
+      <field name="model">cong_viec</field>
+      <field name="inherit_id" ref="quan_ly_cong_viec.view_cong_viec_form"/>
+      <field name="arch" type="xml">
+        <xpath expr="//sheet" position="inside">
+          <div class="oe_button_box" name="button_box">
+            <button name="action_view_notifications" type="object"
+                    class="oe_stat_button" icon="fa-bell"
+                    attrs="{'invisible': [('notification_count', '=', 0)]}">
+              <field name="notification_count" widget="statinfo" string="Thông báo"/>
+            </button>
+          </div>
+        </xpath>
+      </field>
+    </record>
+  </data>
+</odoo>

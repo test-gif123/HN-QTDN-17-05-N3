@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+  <data>
+    <record id="rule_thong_bao_user_own" model="ir.rule">
+      <field name="name">Thông báo: người dùng xem thông báo của mình</field>
+      <field name="model_id" ref="model_thong_bao_notification"/>
+      <field name="domain_force">['|', '|', ('recipient_ids', 'in', [user.id]), ('created_by_id', '=', user.id), ('recipient_ids', '=', False)]</field>
+      <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="rule_thong_bao_admin_all" model="ir.rule">
+      <field name="name">Thông báo: quản trị xem toàn bộ</field>
+      <field name="model_id" ref="model_thong_bao_notification"/>
+      <field name="domain_force">[(1, '=', 1)]</field>
+      <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+    </record>
+  </data>
+</odoo>

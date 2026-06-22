@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+  <data>
+    <function model="cong_viec" name="_sync_demo_access"/>
+  </data>
+</odoo>

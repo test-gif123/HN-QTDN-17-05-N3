@@ -19,15 +19,15 @@
           <button name="action_done" string="Hoàn thành" type="object"
                   attrs="{'invisible': [('trang_thai', '!=', 'review')]}"
                   class="oe_highlight"/>
-          <!-- <button name="action_block" string="Chặn" type="object"
+          <button name="action_block" string="Chặn" type="object"
                   attrs="{'invisible': [('trang_thai', 'not in', ['todo', 'in_progress'])]}"
-                  class="btn-warning"/> -->
+                  class="btn-warning"/>
           <button name="action_cancel" string="Hủy" type="object"
                   attrs="{'invisible': [('trang_thai', 'in', ['done', 'cancelled'])]}"
                   class="btn-secondary"/>
-          <!-- <button name="action_reopen" string="Mở lại" type="object"
+          <button name="action_reopen" string="Mở lại" type="object"
                   attrs="{'invisible': [('trang_thai', 'not in', ['cancelled', 'done'])]}"
-                  class="btn-secondary"/> -->
+                  class="btn-secondary"/>
           <field name="trang_thai" widget="statusbar"
                  statusbar_visible="todo,in_progress,review,done"/>
         </header>
@@ -51,8 +51,11 @@
           <!-- Main Groups -->
           <group>
             <group string="📋 Thông tin công việc">
+              <field name="du_an_id" options="{'no_create': True, 'no_open': True}"/>
               <field name="assigned_to_id" options="{'no_create': True, 'no_open': True}"/>
+              <field name="phong_ban_id" readonly="1"/>
               <field name="priority"/>
+              <field name="tien_do" widget="progressbar" readonly="1"/>
             </group>
             <group string="📅 Thời gian">
               <field name="ngay_bat_dau"/>
@@ -73,8 +76,10 @@
               <group>
                 <group string="Thông tin">
                   <field name="assigned_to_id"/>
+                  <field name="du_an_id"/>
                   <field name="priority"/>
                   <field name="trang_thai"/>
+                  <field name="tien_do" widget="progressbar" readonly="1"/>
                 </group>
                 <group string="Lịch trình">
                   <field name="ngay_bat_dau"/>
@@ -115,10 +120,13 @@
             decoration-muted="trang_thai == 'cancelled'">
         <field name="priority" optional="show"/>
         <field name="name"/>
+        <field name="du_an_id" optional="show"/>
         <field name="assigned_to_id"/>
+        <field name="phong_ban_id" optional="show"/>
         <field name="ngay_bat_dau" optional="show"/>
         <field name="ngay_ket_thuc"/>
         <field name="so_ngay_con_lai" string="Còn lại" optional="show"/>
+        <field name="tien_do" widget="progressbar" optional="show"/>
         <field name="is_overdue" invisible="1"/>
         <field name="trang_thai"
                decoration-success="trang_thai == 'done'"
@@ -139,6 +147,8 @@
       <kanban class="o_kanban_small_column" quick_create="false">
         <field name="name"/>
         <field name="assigned_to_id"/>
+        <field name="phong_ban_id"/>
+        <field name="du_an_id"/>
         <field name="ngay_ket_thuc"/>
         <field name="priority"/>
         <field name="trang_thai"/>
@@ -169,7 +179,10 @@
               <div class="o_kanban_card_content">
                 <div class="o_kanban_card_body">
                   <div t-if="record.assigned_to_id.raw_value" class="mb4">
-                    <i class="fa fa-user"/> <field name="assigned_to_id"/>
+                    <i class="fa fa-user" title="Người thực hiện"/> <field name="assigned_to_id"/>
+                  </div>
+                  <div t-if="record.du_an_id.raw_value" class="mb4">
+                    <i class="fa fa-briefcase" title="Dự án"/> <field name="du_an_id"/>
                   </div>
                   <!-- Overdue warning -->
                   <div t-if="record.is_overdue.raw_value" class="mb4">
@@ -179,7 +192,7 @@
                   </div>
                   <!-- Deadline -->
                   <div t-if="!record.is_overdue.raw_value" class="text-muted">
-                    <i class="fa fa-calendar"/>
+                    <i class="fa fa-calendar" title="Hạn kết thúc"/>
                     <field name="ngay_ket_thuc"/>
                     <t t-if="record.so_ngay_con_lai.raw_value &gt; 0">
                       (<t t-esc="record.so_ngay_con_lai.raw_value"/> ngày)
@@ -228,6 +241,8 @@
       <search string="Tìm kiếm công việc">
         <field name="name" string="Công việc" filter_domain="[('name', 'ilike', self)]"/>
         <field name="assigned_to_id" string="Người thực hiện"/>
+        <field name="du_an_id" string="Dự án"/>
+        <field name="phong_ban_id" string="Phòng ban"/>
         <field name="mo_ta" string="Mô tả"/>
         <separator/>
         <!-- Trạng thái -->
@@ -247,14 +262,57 @@
                 domain="[('ngay_ket_thuc', '&lt;', context_today().strftime('%Y-%m-%d')), ('trang_thai', 'not in', ['done', 'cancelled'])]"/>
         <filter string="⚡ Đang hoạt động" name="active_tasks"
                 domain="[('trang_thai', 'in', ['todo', 'in_progress', 'review', 'blocked'])]"/>
+        <filter string="📅 Tháng này" name="this_month"
+                domain="[('ngay_ket_thuc', '&gt;=', context_today().strftime('%Y-%m-01'))]"/>
         <separator/>
         <group expand="0" string="Nhóm theo">
           <filter string="Trạng thái" name="group_trang_thai" context="{'group_by': 'trang_thai'}"/>
           <filter string="Người thực hiện" name="group_assigned" context="{'group_by': 'assigned_to_id'}"/>
+          <filter string="Phòng ban" name="group_phong_ban" context="{'group_by': 'phong_ban_id'}"/>
+          <filter string="Dự án" name="group_du_an" context="{'group_by': 'du_an_id'}"/>
           <filter string="Ưu tiên" name="group_priority" context="{'group_by': 'priority'}"/>
           <filter string="Ngày kết thúc" name="group_deadline" context="{'group_by': 'ngay_ket_thuc:month'}"/>
+          <filter string="Quý kết thúc" name="group_deadline_quarter" context="{'group_by': 'ngay_ket_thuc:quarter'}"/>
         </group>
       </search>
+    </field>
+  </record>
+
+  <record id="view_cong_viec_graph_employee" model="ir.ui.view">
+    <field name="name">cong_viec.graph.employee</field>
+    <field name="model">cong_viec</field>
+    <field name="arch" type="xml">
+      <graph string="So sánh tiến độ nhân viên" type="bar" stacked="True">
+        <field name="assigned_to_id" type="row"/>
+        <field name="trang_thai" type="col"/>
+        <field name="so_luong" type="measure"/>
+      </graph>
+    </field>
+  </record>
+
+  <record id="view_cong_viec_graph_department" model="ir.ui.view">
+    <field name="name">cong_viec.graph.department</field>
+    <field name="model">cong_viec</field>
+    <field name="arch" type="xml">
+      <graph string="Tiến độ theo phòng ban" type="bar" stacked="True">
+        <field name="phong_ban_id" type="row"/>
+        <field name="trang_thai" type="col"/>
+        <field name="so_luong" type="measure"/>
+      </graph>
+    </field>
+  </record>
+
+  <record id="view_cong_viec_pivot_analysis" model="ir.ui.view">
+    <field name="name">cong_viec.pivot.analysis</field>
+    <field name="model">cong_viec</field>
+    <field name="arch" type="xml">
+      <pivot string="Phân tích công việc">
+        <field name="phong_ban_id" type="row"/>
+        <field name="assigned_to_id" type="row"/>
+        <field name="trang_thai" type="col"/>
+        <field name="so_luong" type="measure"/>
+        <field name="tien_do" type="measure"/>
+      </pivot>
     </field>
   </record>
 
@@ -271,6 +329,49 @@
       <p class="o_view_nocontent_smiling_face">Tạo công việc mới</p>
       <p>Quản lý công việc độc lập. Theo dõi tiến độ, phân công và đánh giá kết quả.</p>
     </field>
+  </record>
+
+  <record id="action_cong_viec_analysis" model="ir.actions.act_window">
+    <field name="name">Phân tích công việc</field>
+    <field name="res_model">cong_viec</field>
+    <field name="view_mode">graph,pivot,tree</field>
+    <field name="view_ids" eval="[
+      (5, 0, 0),
+      (0, 0, {'view_mode': 'graph', 'view_id': ref('view_cong_viec_graph_employee')}),
+      (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_cong_viec_pivot_analysis')}),
+      (0, 0, {'view_mode': 'tree', 'view_id': ref('view_cong_viec_tree')})
+    ]"/>
+    <field name="search_view_id" ref="cong_viec_search"/>
+    <field name="context">{'search_default_group_assigned': 1}</field>
+  </record>
+
+  <record id="action_cong_viec_department_analysis" model="ir.actions.act_window">
+    <field name="name">Tiến độ theo phòng ban</field>
+    <field name="res_model">cong_viec</field>
+    <field name="view_mode">graph,pivot,tree</field>
+    <field name="view_ids" eval="[
+      (5, 0, 0),
+      (0, 0, {'view_mode': 'graph', 'view_id': ref('view_cong_viec_graph_department')}),
+      (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_cong_viec_pivot_analysis')}),
+      (0, 0, {'view_mode': 'tree', 'view_id': ref('view_cong_viec_tree')})
+    ]"/>
+    <field name="search_view_id" ref="cong_viec_search"/>
+    <field name="context">{'search_default_group_phong_ban': 1}</field>
+  </record>
+
+  <record id="action_cong_viec_overdue_analysis" model="ir.actions.act_window">
+    <field name="name">Việc quá hạn theo nhân viên</field>
+    <field name="res_model">cong_viec</field>
+    <field name="view_mode">graph,pivot,tree</field>
+    <field name="view_ids" eval="[
+      (5, 0, 0),
+      (0, 0, {'view_mode': 'graph', 'view_id': ref('view_cong_viec_graph_employee')}),
+      (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_cong_viec_pivot_analysis')}),
+      (0, 0, {'view_mode': 'tree', 'view_id': ref('view_cong_viec_tree')})
+    ]"/>
+    <field name="domain">[('ngay_ket_thuc', '&lt;', context_today().strftime('%Y-%m-%d')), ('trang_thai', 'not in', ['done', 'cancelled'])]</field>
+    <field name="search_view_id" ref="cong_viec_search"/>
+    <field name="context">{'search_default_group_assigned': 1}</field>
   </record>
   </data>
 </odoo>

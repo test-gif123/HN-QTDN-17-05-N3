@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 from odoo import models, fields, api
+from odoo.exceptions import ValidationError
 
 
 class CongViec(models.Model):
@@ -18,6 +19,21 @@ class CongViec(models.Model):
     assigned_to_id = fields.Many2one(
         'nhan_vien', string="Người thực hiện",
         ondelete='set null', index=True, tracking=True
+    )
+    du_an_id = fields.Many2one(
+        'du_an',
+        string="Dự án",
+        ondelete='set null',
+        index=True,
+        tracking=True,
+    )
+    phong_ban_id = fields.Many2one(
+        'phong_ban',
+        string="Phòng ban",
+        related='assigned_to_id.phong_ban_id',
+        store=True,
+        readonly=True,
+        index=True,
     )
 
     # ── Thời gian ────────────────────────────────────────────────────────────
@@ -47,6 +63,20 @@ class CongViec(models.Model):
         ('high', 'Cao'),
         ('critical', 'Khẩn cấp'),
     ], string="Mức độ ưu tiên", default='medium', index=True, tracking=True)
+
+    tien_do = fields.Integer(
+        "Tiến độ (%)",
+        compute='_compute_tien_do',
+        store=True,
+        group_operator='avg',
+    )
+    so_luong = fields.Integer("Số lượng", default=1, readonly=True)
+
+    @api.constrains('ngay_bat_dau', 'ngay_ket_thuc')
+    def _check_dates(self):
+        for rec in self:
+            if rec.ngay_bat_dau and rec.ngay_ket_thuc and rec.ngay_bat_dau > rec.ngay_ket_thuc:
+                raise ValidationError("Ngày bắt đầu công việc không được lớn hơn ngày kết thúc.")
 
     # ── Computed ─────────────────────────────────────────────────────────────
 
@@ -89,6 +119,19 @@ class CongViec(models.Model):
             else:
                 rec.so_ngay_con_lai = 0
 
+    @api.depends('trang_thai')
+    def _compute_tien_do(self):
+        progress_by_state = {
+            'todo': 0,
+            'blocked': 10,
+            'in_progress': 50,
+            'review': 80,
+            'done': 100,
+            'cancelled': 0,
+        }
+        for rec in self:
+            rec.tien_do = progress_by_state.get(rec.trang_thai, 0)
+
     # ── Actions ──────────────────────────────────────────────────────────────
 
     def action_start(self):
@@ -130,3 +173,19 @@ class CongViec(models.Model):
             record.trang_thai = 'todo'
             record.ngay_hoan_thanh = False
             record.message_post(body="↩️ Công việc đã được mở lại")
+
+    @api.model
+    def _sync_demo_access(self):
+        links = [
+            ('quan_ly_cong_viec.demo_employee_chi', 'quan_ly_cong_viec.demo_user_hr_manager'),
+            ('quan_ly_cong_viec.demo_employee_an', 'quan_ly_cong_viec.demo_user_project_manager'),
+            ('quan_ly_cong_viec.demo_employee_binh', 'quan_ly_cong_viec.demo_user_employee_it'),
+            ('quan_ly_cong_viec.demo_employee_dung', 'quan_ly_cong_viec.demo_user_employee_sales'),
+        ]
+        for employee_xmlid, user_xmlid in links:
+            employee = self.env.ref(employee_xmlid, raise_if_not_found=False)
+            user = self.env.ref(user_xmlid, raise_if_not_found=False)
+            if employee and user:
+                employee.sudo().write({'user_id': user.id})
+
+        return True

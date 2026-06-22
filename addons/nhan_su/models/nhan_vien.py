@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 from odoo import models, fields, api
+from odoo.exceptions import ValidationError
 from datetime import date
 
 
@@ -109,6 +110,31 @@ class NhanVien(models.Model):
     so_du_an = fields.Integer("Số dự án quản lý", compute='_compute_so_du_an')
     so_cong_viec = fields.Integer("Số công việc", compute='_compute_so_cong_viec')
 
+    _sql_constraints = [
+        ('ma_dinh_danh_unique', 'unique(ma_dinh_danh)', 'Mã nhân viên không được trùng.'),
+        ('cmnd_unique', 'unique(cmnd)', 'CMND/CCCD không được trùng.'),
+    ]
+
+    @api.constrains('ngay_sinh')
+    def _check_ngay_sinh(self):
+        today = fields.Date.context_today(self)
+        for rec in self:
+            if rec.ngay_sinh and rec.ngay_sinh >= today:
+                raise ValidationError("Ngày sinh phải nhỏ hơn ngày hiện tại.")
+
+    @api.constrains('ngay_vao_lam')
+    def _check_ngay_vao_lam(self):
+        today = fields.Date.context_today(self)
+        for rec in self:
+            if rec.ngay_vao_lam and rec.ngay_vao_lam > today:
+                raise ValidationError("Ngày vào làm không được lớn hơn ngày hiện tại.")
+
+    @api.constrains('email')
+    def _check_email(self):
+        for rec in self:
+            if rec.email and '@' not in rec.email:
+                raise ValidationError("Email nhân viên không hợp lệ.")
+
     @api.depends('ho', 'ten')
     def _compute_name(self):
         for record in self:
@@ -174,6 +200,22 @@ class NhanVien(models.Model):
             'domain': [('assigned_to_id', '=', self.id)],
             'context': {'default_assigned_to_id': self.id},
         }
+
+    def action_create_user(self):
+        for rec in self:
+            if rec.user_id:
+                continue
+            if not rec.email:
+                raise ValidationError("Cần nhập email trước khi tạo tài khoản hệ thống.")
+
+            user = self.env['res.users'].sudo().create({
+                'name': rec.name,
+                'login': rec.email,
+                'email': rec.email,
+                'groups_id': [(6, 0, [self.env.ref('nhan_su.group_nhan_su_employee').id])],
+            })
+            rec.user_id = user.id
+            rec.message_post(body="Đã tạo tài khoản hệ thống cho nhân viên.")
 
     def action_nghi_viec(self):
         for rec in self:

@@ -1,4 +1,4 @@
-# 🤖 AI Chatbot Assistant - Tích hợp Chat Nội Bộ
+﻿# 🤖 AI Chatbot Assistant - Tích hợp Chat Nội Bộ
 
 Module AI Chatbot tích hợp trực tiếp vào hệ thống **Chat Nội Bộ** để hỗ trợ quản lý công việc và dự án thông minh.
 
@@ -220,8 +220,9 @@ LGPL-3
 
 ## 👨‍💻 Author
 
-Your Company - 2026
+HN-QTDN-17-05-N3 - 2026
 
 ---
 
 💡 **Mẹo**: Dùng `@ai` ở đầu tin nhắn để kích hoạt AI Assistant!
+

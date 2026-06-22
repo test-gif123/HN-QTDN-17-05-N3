@@ -1,2 +1,5 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_du_an,access du_an,model_du_an,base.group_user,1,1,1,1
+access_du_an_employee,access du_an employee,model_du_an,nhan_su.group_nhan_su_employee,1,0,0,0
+access_du_an_hr_manager,access du_an hr manager,model_du_an,nhan_su.group_nhan_su_manager,1,1,1,1
+access_du_an_project_manager,access du_an project manager,model_du_an,quan_ly_du_an.group_du_an_manager,1,1,1,1
+access_du_an_system,access du_an system,model_du_an,base.group_system,1,1,1,1

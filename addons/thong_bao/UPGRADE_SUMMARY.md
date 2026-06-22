@@ -1,4 +1,4 @@
-# 🎉 HOÀN THÀNH NÂNG CẤP MODULE THÔNG BÁO
+﻿# 🎉 HOÀN THÀNH NÂNG CẤP MODULE THÔNG BÁO
 
 ## ✅ Tổng Quan Nâng Cấp
 
@@ -368,7 +368,7 @@ SELECT * FROM ir_module_module WHERE name = 'thong_bao';
 ```
 
 3. **Contact Support**
-- Email: support@yourcompany.com
+- Email: support@hn-qtdn.local
 - Phone: +84 xxx xxx xxx
 
 ---
@@ -400,3 +400,4 @@ Module **Thông Báo v2.0** đã được nâng cấp thành công với:
 
 Made with ❤️ by Your Team
 Version 2.0.0 - January 2026
+

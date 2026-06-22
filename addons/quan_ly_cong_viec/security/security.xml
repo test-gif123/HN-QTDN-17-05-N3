@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+  <data>
+    <record id="rule_cong_viec_employee_own" model="ir.rule">
+      <field name="name">Nhân viên: công việc của mình</field>
+      <field name="model_id" ref="model_cong_viec"/>
+      <field name="domain_force">['|', ('assigned_to_id.user_id', '=', user.id), ('assigned_to_id', '=', False)]</field>
+      <field name="groups" eval="[(4, ref('nhan_su.group_nhan_su_employee'))]"/>
+    </record>
+
+    <record id="rule_cong_viec_hr_manager_all" model="ir.rule">
+      <field name="name">Quản lý nhân sự: toàn bộ công việc</field>
+      <field name="model_id" ref="model_cong_viec"/>
+      <field name="domain_force">[(1, '=', 1)]</field>
+      <field name="groups" eval="[(4, ref('nhan_su.group_nhan_su_manager'))]"/>
+    </record>
+
+    <record id="rule_cong_viec_project_manager_all" model="ir.rule">
+      <field name="name">Quản lý dự án: toàn bộ công việc</field>
+      <field name="model_id" ref="model_cong_viec"/>
+      <field name="domain_force">[(1, '=', 1)]</field>
+      <field name="groups" eval="[(4, ref('quan_ly_du_an.group_du_an_manager'))]"/>
+    </record>
+  </data>
+</odoo>

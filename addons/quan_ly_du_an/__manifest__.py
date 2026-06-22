@@ -13,8 +13,8 @@
         - Tích hợp với module Quản lý công việc
     """,
 
-    'author': "My Company",
-    'website': "http://www.yourcompany.com",
+    'author': "HN-QTDN-17-05-N3",
+    'website': "https://github.com/test-gif123/HN-QTDN-17-05-N3",
 
     'category': 'Project',
     'version': '0.3',
@@ -23,11 +23,14 @@
     'depends': ['base', 'mail', 'nhan_su'],
 
     'data': [
+        'security/security.xml',
         'security/ir.model.access.csv',
         'views/du_an.xml',
+        'report/du_an_reports.xml',
         'views/menu.xml',
     ],
 
     'installable': True,
     'application': True,
 }
+

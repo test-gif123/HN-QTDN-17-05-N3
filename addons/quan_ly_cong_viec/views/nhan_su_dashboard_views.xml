@@ -1,0 +1,64 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+  <data>
+    <record id="view_nhan_su_dashboard_form" model="ir.ui.view">
+      <field name="name">nhan_su.dashboard.form</field>
+      <field name="model">nhan_su.dashboard</field>
+      <field name="arch" type="xml">
+        <form string="Dashboard nhân sự" create="false" delete="false" edit="false">
+          <sheet>
+            <div class="oe_button_box" name="button_box">
+              <button name="action_open_employees" type="object" class="oe_stat_button" icon="fa-users">
+                <field name="tong_nhan_vien" widget="statinfo" string="Nhân viên"/>
+              </button>
+              <button name="action_open_tasks" type="object" class="oe_stat_button" icon="fa-tasks">
+                <field name="tong_cong_viec" widget="statinfo" string="Công việc"/>
+              </button>
+              <button name="action_open_overdue_tasks" type="object" class="oe_stat_button" icon="fa-warning">
+                <field name="cong_viec_qua_han" widget="statinfo" string="Quá hạn"/>
+              </button>
+            </div>
+            <div class="oe_title">
+              <h1><field name="name"/></h1>
+            </div>
+
+            <group>
+              <group string="👥 Tổng quan nhân sự">
+                <field name="tong_nhan_vien"/>
+                <field name="dang_lam_viec"/>
+                <field name="thu_viec"/>
+                <field name="nghi_viec"/>
+              </group>
+              <group string="📈 Tổng quan công việc">
+                <field name="tong_cong_viec"/>
+                <field name="cong_viec_hoan_thanh"/>
+                <field name="cong_viec_qua_han"/>
+                <field name="tien_do_trung_binh" widget="progressbar"/>
+              </group>
+            </group>
+
+            <notebook>
+              <page string="Thống kê phòng ban">
+                <field name="thong_ke_phong_ban_html" nolabel="1" widget="html"/>
+              </page>
+              <page string="Top hoàn thành">
+                <field name="top_nhan_vien_html" nolabel="1" widget="html"/>
+              </page>
+              <page string="Cảnh báo quá hạn">
+                <field name="nhan_vien_qua_han_html" nolabel="1" widget="html"/>
+              </page>
+            </notebook>
+          </sheet>
+        </form>
+      </field>
+    </record>
+
+    <record id="action_nhan_su_dashboard" model="ir.actions.act_window">
+      <field name="name">Dashboard nhân sự</field>
+      <field name="res_model">nhan_su.dashboard</field>
+      <field name="view_mode">form</field>
+      <field name="view_id" ref="view_nhan_su_dashboard_form"/>
+      <field name="res_id" ref="dashboard_nhan_su_main"/>
+    </record>
+  </data>
+</odoo>

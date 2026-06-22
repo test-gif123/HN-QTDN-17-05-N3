@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+  <data>
+    <record id="group_du_an_manager" model="res.groups">
+      <field name="name">Quản lý dự án</field>
+      <field name="category_id" ref="base.module_category_services_project"/>
+      <field name="implied_ids" eval="[(4, ref('nhan_su.group_nhan_su_employee'))]"/>
+    </record>
+
+    <record id="rule_du_an_employee_read" model="ir.rule">
+      <field name="name">Nhân viên: xem dự án</field>
+      <field name="model_id" ref="model_du_an"/>
+      <field name="domain_force">[(1, '=', 1)]</field>
+      <field name="groups" eval="[(4, ref('nhan_su.group_nhan_su_employee'))]"/>
+      <field name="perm_read" eval="True"/>
+      <field name="perm_write" eval="False"/>
+      <field name="perm_create" eval="False"/>
+      <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_du_an_manager_all" model="ir.rule">
+      <field name="name">Quản lý dự án: toàn quyền dự án</field>
+      <field name="model_id" ref="model_du_an"/>
+      <field name="domain_force">[(1, '=', 1)]</field>
+      <field name="groups" eval="[(4, ref('quan_ly_du_an.group_du_an_manager'))]"/>
+    </record>
+  </data>
+</odoo>

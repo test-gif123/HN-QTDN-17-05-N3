@@ -1,0 +1,662 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+  <data noupdate="1">
+    <!-- Phòng ban -->
+    <record id="demo_department_it" model="phong_ban">
+      <field name="name">Phòng Công nghệ</field>
+      <field name="mo_ta">Phụ trách hệ thống, phần mềm và hạ tầng nội bộ.</field>
+    </record>
+    <record id="demo_department_hr" model="phong_ban">
+      <field name="name">Phòng Nhân sự</field>
+      <field name="mo_ta">Quản lý hồ sơ, tuyển dụng và chính sách nhân sự.</field>
+    </record>
+    <record id="demo_department_business" model="phong_ban">
+      <field name="name">Phòng Kinh doanh</field>
+      <field name="mo_ta">Phụ trách khách hàng, hợp đồng và kế hoạch bán hàng.</field>
+    </record>
+
+    <!-- Chức vụ -->
+    <record id="demo_position_manager" model="chuc_vu">
+      <field name="name">Trưởng phòng</field>
+      <field name="cap_bac">truong_phong</field>
+    </record>
+    <record id="demo_position_specialist" model="chuc_vu">
+      <field name="name">Chuyên viên</field>
+      <field name="cap_bac">nhan_vien</field>
+    </record>
+    <record id="demo_position_teamlead" model="chuc_vu">
+      <field name="name">Trưởng nhóm</field>
+      <field name="cap_bac">truong_nhom</field>
+    </record>
+
+    <!-- Nhân viên -->
+    <record id="demo_employee_an" model="nhan_vien">
+      <field name="ma_dinh_danh">NV001</field>
+      <field name="ho">Nguyễn Văn</field>
+      <field name="ten">An</field>
+      <field name="phong_ban_id" ref="demo_department_it"/>
+      <field name="chuc_vu_id" ref="demo_position_manager"/>
+      <field name="email">an.nguyen@example.com</field>
+      <field name="so_dien_thoai">0901000001</field>
+      <field name="trang_thai">active</field>
+      <field name="ngay_vao_lam">2024-01-10</field>
+    </record>
+    <record id="demo_employee_binh" model="nhan_vien">
+      <field name="ma_dinh_danh">NV002</field>
+      <field name="ho">Trần Thị</field>
+      <field name="ten">Bình</field>
+      <field name="phong_ban_id" ref="demo_department_it"/>
+      <field name="chuc_vu_id" ref="demo_position_specialist"/>
+      <field name="email">binh.tran@example.com</field>
+      <field name="so_dien_thoai">0901000002</field>
+      <field name="trang_thai">active</field>
+      <field name="ngay_vao_lam">2024-03-15</field>
+    </record>
+    <record id="demo_employee_chi" model="nhan_vien">
+      <field name="ma_dinh_danh">NV003</field>
+      <field name="ho">Lê Minh</field>
+      <field name="ten">Chi</field>
+      <field name="phong_ban_id" ref="demo_department_hr"/>
+      <field name="chuc_vu_id" ref="demo_position_manager"/>
+      <field name="email">chi.le@example.com</field>
+      <field name="so_dien_thoai">0901000003</field>
+      <field name="trang_thai">active</field>
+      <field name="ngay_vao_lam">2023-08-01</field>
+    </record>
+    <record id="demo_employee_dung" model="nhan_vien">
+      <field name="ma_dinh_danh">NV004</field>
+      <field name="ho">Phạm Quốc</field>
+      <field name="ten">Dũng</field>
+      <field name="phong_ban_id" ref="demo_department_business"/>
+      <field name="chuc_vu_id" ref="demo_position_teamlead"/>
+      <field name="email">dung.pham@example.com</field>
+      <field name="so_dien_thoai">0901000004</field>
+      <field name="trang_thai">active</field>
+      <field name="ngay_vao_lam">2023-11-20</field>
+    </record>
+    <record id="demo_employee_giang" model="nhan_vien">
+      <field name="ma_dinh_danh">NV005</field>
+      <field name="ho">Vũ Hà</field>
+      <field name="ten">Giang</field>
+      <field name="phong_ban_id" ref="demo_department_business"/>
+      <field name="chuc_vu_id" ref="demo_position_specialist"/>
+      <field name="email">giang.vu@example.com</field>
+      <field name="so_dien_thoai">0901000005</field>
+      <field name="trang_thai">probation</field>
+      <field name="ngay_vao_lam">2026-05-05</field>
+    </record>
+    <record id="demo_employee_ha" model="nhan_vien">
+      <field name="ma_dinh_danh">NV006</field>
+      <field name="ho">Đỗ Thu</field>
+      <field name="ten">Hà</field>
+      <field name="phong_ban_id" ref="demo_department_hr"/>
+      <field name="chuc_vu_id" ref="demo_position_specialist"/>
+      <field name="email">ha.do@example.com</field>
+      <field name="so_dien_thoai">0901000006</field>
+      <field name="trang_thai">inactive</field>
+      <field name="ngay_vao_lam">2022-02-02</field>
+    </record>
+
+    <!-- Tài khoản demo phân quyền -->
+    <record id="demo_user_hr_manager" model="res.users">
+      <field name="name">Demo Quản lý nhân sự</field>
+      <field name="login">hr.manager.demo</field>
+      <field name="password">demo123</field>
+      <field name="email">hr.manager.demo@example.com</field>
+      <field name="groups_id" eval="[(4, ref('base.group_user')), (4, ref('nhan_su.group_nhan_su_manager'))]"/>
+    </record>
+    <record id="demo_user_project_manager" model="res.users">
+      <field name="name">Demo Quản lý dự án</field>
+      <field name="login">project.manager.demo</field>
+      <field name="password">demo123</field>
+      <field name="email">project.manager.demo@example.com</field>
+      <field name="groups_id" eval="[(4, ref('base.group_user')), (4, ref('quan_ly_du_an.group_du_an_manager'))]"/>
+    </record>
+    <record id="demo_user_employee_it" model="res.users">
+      <field name="name">Demo Nhân viên IT</field>
+      <field name="login">employee.it.demo</field>
+      <field name="password">demo123</field>
+      <field name="email">employee.it.demo@example.com</field>
+      <field name="groups_id" eval="[(4, ref('base.group_user')), (4, ref('nhan_su.group_nhan_su_employee'))]"/>
+    </record>
+    <record id="demo_user_employee_sales" model="res.users">
+      <field name="name">Demo Nhân viên kinh doanh</field>
+      <field name="login">employee.sales.demo</field>
+      <field name="password">demo123</field>
+      <field name="email">employee.sales.demo@example.com</field>
+      <field name="groups_id" eval="[(4, ref('base.group_user')), (4, ref('nhan_su.group_nhan_su_employee'))]"/>
+    </record>
+
+    <record id="demo_employee_chi" model="nhan_vien">
+      <field name="user_id" ref="demo_user_hr_manager"/>
+    </record>
+    <record id="demo_employee_an" model="nhan_vien">
+      <field name="user_id" ref="demo_user_project_manager"/>
+    </record>
+    <record id="demo_employee_binh" model="nhan_vien">
+      <field name="user_id" ref="demo_user_employee_it"/>
+    </record>
+    <record id="demo_employee_dung" model="nhan_vien">
+      <field name="user_id" ref="demo_user_employee_sales"/>
+    </record>
+
+    <record id="demo_department_it" model="phong_ban">
+      <field name="truong_phong_id" ref="demo_employee_an"/>
+    </record>
+    <record id="demo_department_hr" model="phong_ban">
+      <field name="truong_phong_id" ref="demo_employee_chi"/>
+    </record>
+    <record id="demo_department_business" model="phong_ban">
+      <field name="truong_phong_id" ref="demo_employee_dung"/>
+    </record>
+
+    <!-- Dự án -->
+    <record id="demo_project_odoo" model="du_an">
+      <field name="name">Triển khai hệ thống Odoo nội bộ</field>
+      <field name="quan_ly_id" ref="demo_employee_an"/>
+      <field name="ngay_bat_dau">2026-06-01</field>
+      <field name="ngay_ket_thuc">2026-07-15</field>
+      <field name="trang_thai">in_progress</field>
+      <field name="mo_ta">Dự án xây dựng hệ thống quản lý nhân sự, công việc, chat và báo cáo.</field>
+    </record>
+    <record id="demo_project_sales" model="du_an">
+      <field name="name">Chuẩn hóa quy trình kinh doanh quý II</field>
+      <field name="quan_ly_id" ref="demo_employee_dung"/>
+      <field name="ngay_bat_dau">2026-05-20</field>
+      <field name="ngay_ket_thuc">2026-06-30</field>
+      <field name="trang_thai">review</field>
+      <field name="mo_ta">Rà soát khách hàng, quy trình báo giá và chăm sóc sau bán.</field>
+    </record>
+
+    <!-- Công việc -->
+    <record id="demo_task_01" model="cong_viec">
+      <field name="name">Khảo sát yêu cầu nhân sự</field>
+      <field name="du_an_id" ref="demo_project_odoo"/>
+      <field name="assigned_to_id" ref="demo_employee_chi"/>
+      <field name="ngay_bat_dau">2026-06-01</field>
+      <field name="ngay_ket_thuc">2026-06-08</field>
+      <field name="ngay_hoan_thanh">2026-06-07</field>
+      <field name="priority">high</field>
+      <field name="trang_thai">done</field>
+    </record>
+    <record id="demo_task_02" model="cong_viec">
+      <field name="name">Thiết kế dashboard nhân sự</field>
+      <field name="du_an_id" ref="demo_project_odoo"/>
+      <field name="assigned_to_id" ref="demo_employee_an"/>
+      <field name="ngay_bat_dau">2026-06-09</field>
+      <field name="ngay_ket_thuc">2026-06-24</field>
+      <field name="priority">critical</field>
+      <field name="trang_thai">in_progress</field>
+    </record>
+    <record id="demo_task_03" model="cong_viec">
+      <field name="name">Kiểm thử biểu đồ tiến độ</field>
+      <field name="du_an_id" ref="demo_project_odoo"/>
+      <field name="assigned_to_id" ref="demo_employee_binh"/>
+      <field name="ngay_bat_dau">2026-06-15</field>
+      <field name="ngay_ket_thuc">2026-06-21</field>
+      <field name="priority">high</field>
+      <field name="trang_thai">review</field>
+    </record>
+    <record id="demo_task_04" model="cong_viec">
+      <field name="name">Sửa lỗi giao diện Kanban nhân viên</field>
+      <field name="du_an_id" ref="demo_project_odoo"/>
+      <field name="assigned_to_id" ref="demo_employee_binh"/>
+      <field name="ngay_bat_dau">2026-06-10</field>
+      <field name="ngay_ket_thuc">2026-06-18</field>
+      <field name="priority">critical</field>
+      <field name="trang_thai">blocked</field>
+    </record>
+    <record id="demo_task_05" model="cong_viec">
+      <field name="name">Viết tài liệu hướng dẫn sử dụng</field>
+      <field name="du_an_id" ref="demo_project_odoo"/>
+      <field name="assigned_to_id" ref="demo_employee_chi"/>
+      <field name="ngay_bat_dau">2026-06-18</field>
+      <field name="ngay_ket_thuc">2026-06-28</field>
+      <field name="priority">medium</field>
+      <field name="trang_thai">todo</field>
+    </record>
+    <record id="demo_task_06" model="cong_viec">
+      <field name="name">Tổng hợp danh sách khách hàng</field>
+      <field name="du_an_id" ref="demo_project_sales"/>
+      <field name="assigned_to_id" ref="demo_employee_dung"/>
+      <field name="ngay_bat_dau">2026-05-25</field>
+      <field name="ngay_ket_thuc">2026-06-05</field>
+      <field name="ngay_hoan_thanh">2026-06-04</field>
+      <field name="priority">high</field>
+      <field name="trang_thai">done</field>
+    </record>
+    <record id="demo_task_07" model="cong_viec">
+      <field name="name">Chuẩn hóa quy trình báo giá</field>
+      <field name="du_an_id" ref="demo_project_sales"/>
+      <field name="assigned_to_id" ref="demo_employee_dung"/>
+      <field name="ngay_bat_dau">2026-06-06</field>
+      <field name="ngay_ket_thuc">2026-06-20</field>
+      <field name="priority">high</field>
+      <field name="trang_thai">review</field>
+    </record>
+    <record id="demo_task_08" model="cong_viec">
+      <field name="name">Đào tạo nhân viên thử việc</field>
+      <field name="du_an_id" ref="demo_project_sales"/>
+      <field name="assigned_to_id" ref="demo_employee_giang"/>
+      <field name="ngay_bat_dau">2026-06-12</field>
+      <field name="ngay_ket_thuc">2026-06-26</field>
+      <field name="priority">medium</field>
+      <field name="trang_thai">in_progress</field>
+    </record>
+    <record id="demo_task_09" model="cong_viec">
+      <field name="name">Gọi lại khách hàng tiềm năng</field>
+      <field name="du_an_id" ref="demo_project_sales"/>
+      <field name="assigned_to_id" ref="demo_employee_giang"/>
+      <field name="ngay_bat_dau">2026-06-15</field>
+      <field name="ngay_ket_thuc">2026-06-19</field>
+      <field name="priority">medium</field>
+      <field name="trang_thai">todo</field>
+    </record>
+    <record id="demo_task_10" model="cong_viec">
+      <field name="name">Kiểm tra dữ liệu báo cáo cuối kỳ</field>
+      <field name="du_an_id" ref="demo_project_odoo"/>
+      <field name="assigned_to_id" ref="demo_employee_an"/>
+      <field name="ngay_bat_dau">2026-06-19</field>
+      <field name="ngay_ket_thuc">2026-06-30</field>
+      <field name="priority">high</field>
+      <field name="trang_thai">todo</field>
+    </record>
+    <record id="demo_task_11" model="cong_viec">
+      <field name="name">Cập nhật hồ sơ nhân viên nghỉ việc</field>
+      <field name="assigned_to_id" ref="demo_employee_chi"/>
+      <field name="ngay_bat_dau">2026-06-01</field>
+      <field name="ngay_ket_thuc">2026-06-12</field>
+      <field name="ngay_hoan_thanh">2026-06-12</field>
+      <field name="priority">low</field>
+      <field name="trang_thai">done</field>
+    </record>
+    <record id="demo_task_12" model="cong_viec">
+      <field name="name">Chuẩn bị slide demo hệ thống</field>
+      <field name="assigned_to_id" ref="demo_employee_an"/>
+      <field name="ngay_bat_dau">2026-06-20</field>
+      <field name="ngay_ket_thuc">2026-06-27</field>
+      <field name="priority">medium</field>
+      <field name="trang_thai">in_progress</field>
+    </record>
+
+    <!-- Bổ sung phòng ban để dữ liệu phủ đầy dashboard -->
+    <record id="demo_department_marketing" model="phong_ban">
+      <field name="name">Phòng Marketing</field>
+      <field name="mo_ta">Phụ trách truyền thông, chiến dịch và nội dung số.</field>
+    </record>
+    <record id="demo_department_finance" model="phong_ban">
+      <field name="name">Phòng Tài chính</field>
+      <field name="mo_ta">Theo dõi chi phí, báo cáo tài chính và ngân sách.</field>
+    </record>
+    <record id="demo_department_support" model="phong_ban">
+      <field name="name">Phòng Chăm sóc khách hàng</field>
+      <field name="mo_ta">Tiếp nhận yêu cầu, xử lý phản hồi và hỗ trợ người dùng.</field>
+    </record>
+
+    <record id="demo_position_intern" model="chuc_vu">
+      <field name="name">Thực tập sinh</field>
+      <field name="cap_bac">nhan_vien</field>
+    </record>
+    <record id="demo_position_accountant" model="chuc_vu">
+      <field name="name">Kế toán viên</field>
+      <field name="cap_bac">nhan_vien</field>
+    </record>
+    <record id="demo_position_sales" model="chuc_vu">
+      <field name="name">Nhân viên kinh doanh</field>
+      <field name="cap_bac">nhan_vien</field>
+    </record>
+
+    <!-- Bổ sung nhân viên -->
+    <record id="demo_employee_khanh" model="nhan_vien">
+      <field name="ma_dinh_danh">NV007</field>
+      <field name="ho">Hoàng Gia</field>
+      <field name="ten">Khánh</field>
+      <field name="phong_ban_id" ref="demo_department_marketing"/>
+      <field name="chuc_vu_id" ref="demo_position_teamlead"/>
+      <field name="email">khanh.hoang@example.com</field>
+      <field name="so_dien_thoai">0901000007</field>
+      <field name="trang_thai">active</field>
+      <field name="ngay_vao_lam">2024-04-02</field>
+    </record>
+    <record id="demo_employee_linh" model="nhan_vien">
+      <field name="ma_dinh_danh">NV008</field>
+      <field name="ho">Bùi Ngọc</field>
+      <field name="ten">Linh</field>
+      <field name="phong_ban_id" ref="demo_department_marketing"/>
+      <field name="chuc_vu_id" ref="demo_position_specialist"/>
+      <field name="email">linh.bui@example.com</field>
+      <field name="so_dien_thoai">0901000008</field>
+      <field name="trang_thai">active</field>
+      <field name="ngay_vao_lam">2025-01-12</field>
+    </record>
+    <record id="demo_employee_minh" model="nhan_vien">
+      <field name="ma_dinh_danh">NV009</field>
+      <field name="ho">Ngô Đức</field>
+      <field name="ten">Minh</field>
+      <field name="phong_ban_id" ref="demo_department_finance"/>
+      <field name="chuc_vu_id" ref="demo_position_accountant"/>
+      <field name="email">minh.ngo@example.com</field>
+      <field name="so_dien_thoai">0901000009</field>
+      <field name="trang_thai">active</field>
+      <field name="ngay_vao_lam">2023-06-18</field>
+    </record>
+    <record id="demo_employee_ngoc" model="nhan_vien">
+      <field name="ma_dinh_danh">NV010</field>
+      <field name="ho">Đặng Bảo</field>
+      <field name="ten">Ngọc</field>
+      <field name="phong_ban_id" ref="demo_department_finance"/>
+      <field name="chuc_vu_id" ref="demo_position_specialist"/>
+      <field name="email">ngoc.dang@example.com</field>
+      <field name="so_dien_thoai">0901000010</field>
+      <field name="trang_thai">probation</field>
+      <field name="ngay_vao_lam">2026-04-08</field>
+    </record>
+    <record id="demo_employee_oanh" model="nhan_vien">
+      <field name="ma_dinh_danh">NV011</field>
+      <field name="ho">Mai Thị</field>
+      <field name="ten">Oanh</field>
+      <field name="phong_ban_id" ref="demo_department_support"/>
+      <field name="chuc_vu_id" ref="demo_position_teamlead"/>
+      <field name="email">oanh.mai@example.com</field>
+      <field name="so_dien_thoai">0901000011</field>
+      <field name="trang_thai">active</field>
+      <field name="ngay_vao_lam">2024-09-10</field>
+    </record>
+    <record id="demo_employee_phuc" model="nhan_vien">
+      <field name="ma_dinh_danh">NV012</field>
+      <field name="ho">Cao Hữu</field>
+      <field name="ten">Phúc</field>
+      <field name="phong_ban_id" ref="demo_department_support"/>
+      <field name="chuc_vu_id" ref="demo_position_specialist"/>
+      <field name="email">phuc.cao@example.com</field>
+      <field name="so_dien_thoai">0901000012</field>
+      <field name="trang_thai">active</field>
+      <field name="ngay_vao_lam">2025-03-22</field>
+    </record>
+    <record id="demo_employee_quynh" model="nhan_vien">
+      <field name="ma_dinh_danh">NV013</field>
+      <field name="ho">Tạ Minh</field>
+      <field name="ten">Quỳnh</field>
+      <field name="phong_ban_id" ref="demo_department_it"/>
+      <field name="chuc_vu_id" ref="demo_position_intern"/>
+      <field name="email">quynh.ta@example.com</field>
+      <field name="so_dien_thoai">0901000013</field>
+      <field name="trang_thai">probation</field>
+      <field name="ngay_vao_lam">2026-06-01</field>
+    </record>
+    <record id="demo_employee_son" model="nhan_vien">
+      <field name="ma_dinh_danh">NV014</field>
+      <field name="ho">Hồ Thanh</field>
+      <field name="ten">Sơn</field>
+      <field name="phong_ban_id" ref="demo_department_business"/>
+      <field name="chuc_vu_id" ref="demo_position_sales"/>
+      <field name="email">son.ho@example.com</field>
+      <field name="so_dien_thoai">0901000014</field>
+      <field name="trang_thai">active</field>
+      <field name="ngay_vao_lam">2024-12-01</field>
+    </record>
+
+    <record id="demo_department_marketing" model="phong_ban">
+      <field name="truong_phong_id" ref="demo_employee_khanh"/>
+    </record>
+    <record id="demo_department_finance" model="phong_ban">
+      <field name="truong_phong_id" ref="demo_employee_minh"/>
+    </record>
+    <record id="demo_department_support" model="phong_ban">
+      <field name="truong_phong_id" ref="demo_employee_oanh"/>
+    </record>
+
+    <!-- Bổ sung dự án đủ trạng thái để Kanban đầy cột -->
+    <record id="demo_project_recruitment" model="du_an">
+      <field name="name">Tuyển dụng nhân sự quý III</field>
+      <field name="quan_ly_id" ref="demo_employee_chi"/>
+      <field name="ngay_bat_dau">2026-06-10</field>
+      <field name="ngay_ket_thuc">2026-08-15</field>
+      <field name="trang_thai">planning</field>
+      <field name="mo_ta">Lập kế hoạch tuyển dụng và phỏng vấn cho các vị trí mới.</field>
+    </record>
+    <record id="demo_project_finance" model="du_an">
+      <field name="name">Tự động hóa báo cáo tài chính</field>
+      <field name="quan_ly_id" ref="demo_employee_minh"/>
+      <field name="ngay_bat_dau">2026-06-20</field>
+      <field name="ngay_ket_thuc">2026-09-10</field>
+      <field name="trang_thai">draft</field>
+      <field name="mo_ta">Chuẩn hóa biểu mẫu chi phí và báo cáo ngân sách.</field>
+    </record>
+    <record id="demo_project_support" model="du_an">
+      <field name="name">Cổng hỗ trợ khách hàng</field>
+      <field name="quan_ly_id" ref="demo_employee_oanh"/>
+      <field name="ngay_bat_dau">2026-06-05</field>
+      <field name="ngay_ket_thuc">2026-07-30</field>
+      <field name="trang_thai">in_progress</field>
+      <field name="mo_ta">Xây dựng quy trình tiếp nhận và xử lý yêu cầu khách hàng.</field>
+    </record>
+    <record id="demo_project_marketing" model="du_an">
+      <field name="name">Chiến dịch truyền thông sản phẩm mới</field>
+      <field name="quan_ly_id" ref="demo_employee_khanh"/>
+      <field name="ngay_bat_dau">2026-06-01</field>
+      <field name="ngay_ket_thuc">2026-07-05</field>
+      <field name="trang_thai">in_progress</field>
+      <field name="mo_ta">Lên kế hoạch nội dung, hình ảnh và kênh truyền thông.</field>
+    </record>
+    <record id="demo_project_training" model="du_an">
+      <field name="name">Đào tạo quy trình làm việc nội bộ</field>
+      <field name="quan_ly_id" ref="demo_employee_chi"/>
+      <field name="ngay_bat_dau">2026-05-15</field>
+      <field name="ngay_ket_thuc">2026-06-25</field>
+      <field name="trang_thai">review</field>
+      <field name="mo_ta">Tổ chức các buổi đào tạo về quản lý công việc và báo cáo.</field>
+    </record>
+    <record id="demo_project_data_cleanup" model="du_an">
+      <field name="name">Làm sạch dữ liệu khách hàng cũ</field>
+      <field name="quan_ly_id" ref="demo_employee_dung"/>
+      <field name="ngay_bat_dau">2026-04-01</field>
+      <field name="ngay_ket_thuc">2026-05-20</field>
+      <field name="trang_thai">done</field>
+      <field name="mo_ta">Chuẩn hóa danh sách khách hàng và loại bỏ dữ liệu trùng.</field>
+    </record>
+    <record id="demo_project_mobile" model="du_an">
+      <field name="name">Ứng dụng mobile cho nhân viên</field>
+      <field name="quan_ly_id" ref="demo_employee_an"/>
+      <field name="ngay_bat_dau">2026-07-01</field>
+      <field name="ngay_ket_thuc">2026-09-30</field>
+      <field name="trang_thai">planning</field>
+      <field name="mo_ta">Khảo sát và thiết kế ứng dụng mobile phục vụ chấm công, công việc.</field>
+    </record>
+    <record id="demo_project_customer_care" model="du_an">
+      <field name="name">Chăm sóc khách hàng sau bán</field>
+      <field name="quan_ly_id" ref="demo_employee_oanh"/>
+      <field name="ngay_bat_dau">2026-05-01</field>
+      <field name="ngay_ket_thuc">2026-06-15</field>
+      <field name="trang_thai">cancelled</field>
+      <field name="mo_ta">Dự án thử nghiệm đã hủy để chuyển sang cổng hỗ trợ tập trung.</field>
+    </record>
+
+    <!-- Bổ sung công việc cho các dự án mới -->
+    <record id="demo_task_13" model="cong_viec">
+      <field name="name">Lập kế hoạch nhu cầu tuyển dụng</field>
+      <field name="du_an_id" ref="demo_project_recruitment"/>
+      <field name="assigned_to_id" ref="demo_employee_chi"/>
+      <field name="ngay_bat_dau">2026-06-10</field>
+      <field name="ngay_ket_thuc">2026-06-24</field>
+      <field name="priority">high</field>
+      <field name="trang_thai">in_progress</field>
+    </record>
+    <record id="demo_task_14" model="cong_viec">
+      <field name="name">Viết mô tả công việc vị trí IT</field>
+      <field name="du_an_id" ref="demo_project_recruitment"/>
+      <field name="assigned_to_id" ref="demo_employee_quynh"/>
+      <field name="ngay_bat_dau">2026-06-12</field>
+      <field name="ngay_ket_thuc">2026-06-18</field>
+      <field name="priority">medium</field>
+      <field name="trang_thai">blocked</field>
+    </record>
+    <record id="demo_task_15" model="cong_viec">
+      <field name="name">Sàng lọc CV vòng đầu</field>
+      <field name="du_an_id" ref="demo_project_recruitment"/>
+      <field name="assigned_to_id" ref="demo_employee_ha"/>
+      <field name="ngay_bat_dau">2026-06-20</field>
+      <field name="ngay_ket_thuc">2026-07-05</field>
+      <field name="priority">medium</field>
+      <field name="trang_thai">todo</field>
+    </record>
+    <record id="demo_task_16" model="cong_viec">
+      <field name="name">Thiết kế biểu mẫu ngân sách</field>
+      <field name="du_an_id" ref="demo_project_finance"/>
+      <field name="assigned_to_id" ref="demo_employee_minh"/>
+      <field name="ngay_bat_dau">2026-06-22</field>
+      <field name="ngay_ket_thuc">2026-07-10</field>
+      <field name="priority">high</field>
+      <field name="trang_thai">todo</field>
+    </record>
+    <record id="demo_task_17" model="cong_viec">
+      <field name="name">Rà soát quy trình duyệt chi phí</field>
+      <field name="du_an_id" ref="demo_project_finance"/>
+      <field name="assigned_to_id" ref="demo_employee_ngoc"/>
+      <field name="ngay_bat_dau">2026-06-22</field>
+      <field name="ngay_ket_thuc">2026-07-15</field>
+      <field name="priority">medium</field>
+      <field name="trang_thai">todo</field>
+    </record>
+    <record id="demo_task_18" model="cong_viec">
+      <field name="name">Phân loại nhóm yêu cầu hỗ trợ</field>
+      <field name="du_an_id" ref="demo_project_support"/>
+      <field name="assigned_to_id" ref="demo_employee_oanh"/>
+      <field name="ngay_bat_dau">2026-06-05</field>
+      <field name="ngay_ket_thuc">2026-06-12</field>
+      <field name="ngay_hoan_thanh">2026-06-12</field>
+      <field name="priority">medium</field>
+      <field name="trang_thai">done</field>
+    </record>
+    <record id="demo_task_19" model="cong_viec">
+      <field name="name">Thiết kế kịch bản trả lời khách hàng</field>
+      <field name="du_an_id" ref="demo_project_support"/>
+      <field name="assigned_to_id" ref="demo_employee_phuc"/>
+      <field name="ngay_bat_dau">2026-06-13</field>
+      <field name="ngay_ket_thuc">2026-06-23</field>
+      <field name="priority">high</field>
+      <field name="trang_thai">in_progress</field>
+    </record>
+    <record id="demo_task_20" model="cong_viec">
+      <field name="name">Kiểm thử quy trình tiếp nhận ticket</field>
+      <field name="du_an_id" ref="demo_project_support"/>
+      <field name="assigned_to_id" ref="demo_employee_oanh"/>
+      <field name="ngay_bat_dau">2026-06-18</field>
+      <field name="ngay_ket_thuc">2026-06-21</field>
+      <field name="priority">critical</field>
+      <field name="trang_thai">review</field>
+    </record>
+    <record id="demo_task_21" model="cong_viec">
+      <field name="name">Lên lịch bài truyền thông tuần 1</field>
+      <field name="du_an_id" ref="demo_project_marketing"/>
+      <field name="assigned_to_id" ref="demo_employee_khanh"/>
+      <field name="ngay_bat_dau">2026-06-01</field>
+      <field name="ngay_ket_thuc">2026-06-07</field>
+      <field name="ngay_hoan_thanh">2026-06-07</field>
+      <field name="priority">high</field>
+      <field name="trang_thai">done</field>
+    </record>
+    <record id="demo_task_22" model="cong_viec">
+      <field name="name">Thiết kế bộ hình ảnh chiến dịch</field>
+      <field name="du_an_id" ref="demo_project_marketing"/>
+      <field name="assigned_to_id" ref="demo_employee_linh"/>
+      <field name="ngay_bat_dau">2026-06-08</field>
+      <field name="ngay_ket_thuc">2026-06-20</field>
+      <field name="priority">high</field>
+      <field name="trang_thai">review</field>
+    </record>
+    <record id="demo_task_23" model="cong_viec">
+      <field name="name">Theo dõi hiệu quả bài đăng</field>
+      <field name="du_an_id" ref="demo_project_marketing"/>
+      <field name="assigned_to_id" ref="demo_employee_khanh"/>
+      <field name="ngay_bat_dau">2026-06-15</field>
+      <field name="ngay_ket_thuc">2026-06-30</field>
+      <field name="priority">medium</field>
+      <field name="trang_thai">in_progress</field>
+    </record>
+    <record id="demo_task_24" model="cong_viec">
+      <field name="name">Chuẩn bị nội dung buổi đào tạo</field>
+      <field name="du_an_id" ref="demo_project_training"/>
+      <field name="assigned_to_id" ref="demo_employee_chi"/>
+      <field name="ngay_bat_dau">2026-05-15</field>
+      <field name="ngay_ket_thuc">2026-05-25</field>
+      <field name="ngay_hoan_thanh">2026-05-24</field>
+      <field name="priority">medium</field>
+      <field name="trang_thai">done</field>
+    </record>
+    <record id="demo_task_25" model="cong_viec">
+      <field name="name">Thu thập phản hồi sau đào tạo</field>
+      <field name="du_an_id" ref="demo_project_training"/>
+      <field name="assigned_to_id" ref="demo_employee_ha"/>
+      <field name="ngay_bat_dau">2026-06-10</field>
+      <field name="ngay_ket_thuc">2026-06-22</field>
+      <field name="priority">low</field>
+      <field name="trang_thai">in_progress</field>
+    </record>
+    <record id="demo_task_26" model="cong_viec">
+      <field name="name">Chốt báo cáo đào tạo</field>
+      <field name="du_an_id" ref="demo_project_training"/>
+      <field name="assigned_to_id" ref="demo_employee_chi"/>
+      <field name="ngay_bat_dau">2026-06-20</field>
+      <field name="ngay_ket_thuc">2026-06-25</field>
+      <field name="priority">medium</field>
+      <field name="trang_thai">review</field>
+    </record>
+    <record id="demo_task_27" model="cong_viec">
+      <field name="name">Xóa bản ghi khách hàng trùng</field>
+      <field name="du_an_id" ref="demo_project_data_cleanup"/>
+      <field name="assigned_to_id" ref="demo_employee_son"/>
+      <field name="ngay_bat_dau">2026-04-01</field>
+      <field name="ngay_ket_thuc">2026-04-20</field>
+      <field name="ngay_hoan_thanh">2026-04-18</field>
+      <field name="priority">medium</field>
+      <field name="trang_thai">done</field>
+    </record>
+    <record id="demo_task_28" model="cong_viec">
+      <field name="name">Chuẩn hóa số điện thoại khách hàng</field>
+      <field name="du_an_id" ref="demo_project_data_cleanup"/>
+      <field name="assigned_to_id" ref="demo_employee_giang"/>
+      <field name="ngay_bat_dau">2026-04-21</field>
+      <field name="ngay_ket_thuc">2026-05-10</field>
+      <field name="ngay_hoan_thanh">2026-05-09</field>
+      <field name="priority">low</field>
+      <field name="trang_thai">done</field>
+    </record>
+    <record id="demo_task_29" model="cong_viec">
+      <field name="name">Khảo sát nhu cầu ứng dụng mobile</field>
+      <field name="du_an_id" ref="demo_project_mobile"/>
+      <field name="assigned_to_id" ref="demo_employee_quynh"/>
+      <field name="ngay_bat_dau">2026-07-01</field>
+      <field name="ngay_ket_thuc">2026-07-15</field>
+      <field name="priority">medium</field>
+      <field name="trang_thai">todo</field>
+    </record>
+    <record id="demo_task_30" model="cong_viec">
+      <field name="name">Phác thảo giao diện mobile</field>
+      <field name="du_an_id" ref="demo_project_mobile"/>
+      <field name="assigned_to_id" ref="demo_employee_binh"/>
+      <field name="ngay_bat_dau">2026-07-10</field>
+      <field name="ngay_ket_thuc">2026-07-30</field>
+      <field name="priority">high</field>
+      <field name="trang_thai">todo</field>
+    </record>
+    <record id="demo_task_31" model="cong_viec">
+      <field name="name">Tổng hợp phản hồi khách hàng sau bán</field>
+      <field name="du_an_id" ref="demo_project_customer_care"/>
+      <field name="assigned_to_id" ref="demo_employee_phuc"/>
+      <field name="ngay_bat_dau">2026-05-01</field>
+      <field name="ngay_ket_thuc">2026-05-18</field>
+      <field name="priority">medium</field>
+      <field name="trang_thai">cancelled</field>
+    </record>
+    <record id="demo_task_32" model="cong_viec">
+      <field name="name">Gọi chăm sóc nhóm khách hàng VIP</field>
+      <field name="du_an_id" ref="demo_project_customer_care"/>
+      <field name="assigned_to_id" ref="demo_employee_oanh"/>
+      <field name="ngay_bat_dau">2026-05-20</field>
+      <field name="ngay_ket_thuc">2026-06-10</field>
+      <field name="priority">low</field>
+      <field name="trang_thai">cancelled</field>
+    </record>
+  </data>
+</odoo>

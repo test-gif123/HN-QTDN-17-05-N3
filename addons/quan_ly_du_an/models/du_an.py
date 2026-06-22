@@ -1,5 +1,8 @@
 # -*- coding: utf-8 -*-
+import re
+
 from odoo import models, fields, api
+from odoo.exceptions import ValidationError
 
 
 class DuAn(models.Model):
@@ -53,6 +56,18 @@ class DuAn(models.Model):
     so_cong_viec_chua_lam = fields.Integer(
         "Chưa bắt đầu", compute='_compute_stats', store=False
     )
+
+    @api.constrains('ngay_bat_dau', 'ngay_ket_thuc')
+    def _check_dates(self):
+        for rec in self:
+            if rec.ngay_bat_dau and rec.ngay_ket_thuc and rec.ngay_bat_dau > rec.ngay_ket_thuc:
+                raise ValidationError("Ngày bắt đầu dự án không được lớn hơn ngày kết thúc.")
+
+    @api.constrains('mau_sac')
+    def _check_mau_sac(self):
+        for rec in self:
+            if rec.mau_sac and not re.match(r'^#[0-9a-fA-F]{6}$', rec.mau_sac):
+                raise ValidationError("Màu sắc dự án phải có dạng mã hex, ví dụ #875A7B.")
 
     # ── Computed ─────────────────────────────────────────────────────────────
 

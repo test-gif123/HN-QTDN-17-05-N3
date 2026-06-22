@@ -76,7 +76,7 @@ class ChatRoom(models.Model):
     active = fields.Boolean("Hoat dong", default=True)
     is_archived = fields.Boolean("Da luu tru", default=False)
     avatar = fields.Binary("Avatar phong chat")
-    color = fields.Integer("Mau sac", default=0)
+    color = fields.Integer("Mau sac", default=1)
 
     @api.depends('member_ids', 'member_ids.user_id')
     def _compute_member_users(self):

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 from odoo import models, fields, api
-from datetime import datetime, timedelta
+from datetime import datetime, time, timedelta
 
 
 class ThongBao(models.Model):
@@ -46,7 +46,7 @@ class ThongBao(models.Model):
     # Thông tin người nhận
     employee_recipient_ids = fields.Many2many('nhan_vien', relation='thong_bao_employee_recipient_rel',
                                               column1='notification_id', column2='employee_id',
-                                              string="👥 Chọn nhân viên", required=True,
+                                              string="👥 Chọn nhân viên",
                                               help="Chọn nhân viên từ module quản lý nhân sự. Nhân viên phải có tài khoản người dùng.")
     recipient_ids = fields.Many2many('res.users', relation='thong_bao_recipient_rel', 
                                      column1='notification_id', column2='user_id', 
@@ -79,6 +79,47 @@ class ThongBao(models.Model):
     total_recipients = fields.Integer("Tổng người nhận", compute="_compute_recipient_stats", store=True)
     total_read = fields.Integer("Đã đọc", compute="_compute_recipient_stats", store=True)
     read_percentage = fields.Float("% Đã đọc", compute="_compute_recipient_stats", store=True)
+
+    active = fields.Boolean("Hoạt động", default=True)
+
+    @api.model
+    def create(self, vals):
+        vals = self._prepare_recipient_values(vals)
+        return super().create(vals)
+
+    def write(self, vals):
+        vals = self._prepare_recipient_values(vals)
+        return super().write(vals)
+
+    @api.model
+    def _prepare_recipient_values(self, vals):
+        vals = dict(vals)
+        user_ids = self._extract_m2m_ids(vals.get('recipient_ids'))
+        employee_ids = self._extract_m2m_ids(vals.get('employee_recipient_ids'))
+
+        if employee_ids and not user_ids:
+            employees = self.env['nhan_vien'].sudo().browse(employee_ids).filtered('user_id')
+            vals['recipient_ids'] = [(6, 0, employees.mapped('user_id').ids)]
+        elif user_ids and not employee_ids:
+            employees = self.env['nhan_vien'].sudo().search([('user_id', 'in', user_ids)])
+            if employees:
+                vals['employee_recipient_ids'] = [(6, 0, employees.ids)]
+
+        return vals
+
+    @api.model
+    def _extract_m2m_ids(self, commands):
+        if not commands:
+            return []
+        ids = []
+        for command in commands:
+            if not isinstance(command, (list, tuple)):
+                continue
+            if command[0] == 6:
+                ids = list(command[2])
+            elif command[0] == 4:
+                ids.append(command[1])
+        return ids
 
     # === Computed Methods ===
     @api.depends('message')
@@ -190,10 +231,12 @@ class ThongBao(models.Model):
         if recipient_ids is None:
             recipient_ids = []
         
+        employee_recipients = self.env['nhan_vien'].sudo().search([('user_id', 'in', recipient_ids)])
         vals = {
             'name': name,
             'message': message,
             'recipient_ids': [(6, 0, recipient_ids)],
+            'employee_recipient_ids': [(6, 0, employee_recipients.ids)] if employee_recipients else [(5, 0, 0)],
             'notification_type': notification_type,
             'priority': priority,
             'related_model': related_model,
@@ -202,7 +245,9 @@ class ThongBao(models.Model):
         }
         
         if deadline:
-            vals['deadline'] = deadline
+            if not isinstance(deadline, datetime):
+                deadline = datetime.combine(deadline, time(hour=23, minute=59, second=59))
+            vals['deadline'] = fields.Datetime.to_string(deadline)
         if tag_ids:
             vals['tag_ids'] = [(6, 0, tag_ids)]
         if icon:
@@ -223,6 +268,102 @@ class ThongBao(models.Model):
                 )
         
         return notification
+
+    @api.model
+    def _notification_exists(self, name, related_model, related_id):
+        return bool(self.search_count([
+            ('name', '=', name),
+            ('related_model', '=', related_model),
+            ('related_id', '=', related_id),
+            ('state', '!=', 'archived'),
+        ]))
+
+    @api.model
+    def cron_create_deadline_notifications(self):
+        today = fields.Date.context_today(self)
+        soon = today + timedelta(days=3)
+
+        Task = self.env['cong_viec'].sudo()
+        tasks = Task.search([
+            ('ngay_ket_thuc', '<=', soon),
+            ('trang_thai', 'not in', ['done', 'cancelled']),
+        ])
+        for task in tasks:
+            users = []
+            if task.assigned_to_id and task.assigned_to_id.user_id:
+                users.append(task.assigned_to_id.user_id.id)
+            if task.du_an_id and task.du_an_id.quan_ly_id and task.du_an_id.quan_ly_id.user_id:
+                users.append(task.du_an_id.quan_ly_id.user_id.id)
+            users = list(set(users))
+            if not users:
+                continue
+
+            overdue = task.ngay_ket_thuc and task.ngay_ket_thuc < today
+            title = "%s Công việc %s: %s" % (
+                "Quá hạn" if overdue else "Sắp đến hạn",
+                "quá hạn" if overdue else "sắp đến hạn",
+                task.name,
+            )
+            if self._notification_exists(title, 'cong_viec', task.id):
+                continue
+
+            self.create_notification(
+                name=title,
+                message=(
+                    "<p><strong>Công việc:</strong> %s</p>"
+                    "<p><strong>Dự án:</strong> %s</p>"
+                    "<p><strong>Hạn xử lý:</strong> %s</p>"
+                    "<p><strong>Trạng thái:</strong> %s</p>"
+                ) % (
+                    task.name,
+                    task.du_an_id.name if task.du_an_id else "Không có dự án",
+                    task.ngay_ket_thuc,
+                    dict(task._fields['trang_thai'].selection).get(task.trang_thai, task.trang_thai),
+                ),
+                recipient_ids=users,
+                notification_type='urgent' if overdue else 'warning',
+                priority='critical' if overdue else 'high',
+                related_model='cong_viec',
+                related_id=task.id,
+                deadline=task.ngay_ket_thuc,
+                icon='fa-clock-o',
+            )
+
+        Project = self.env['du_an'].sudo()
+        projects = Project.search([
+            ('ngay_ket_thuc', '<=', soon),
+            ('trang_thai', 'not in', ['done', 'cancelled']),
+        ])
+        for project in projects:
+            if not project.quan_ly_id or not project.quan_ly_id.user_id:
+                continue
+            overdue = project.ngay_ket_thuc and project.ngay_ket_thuc < today
+            title = "%s Dự án %s: %s" % (
+                "Quá hạn" if overdue else "Sắp đến hạn",
+                "quá hạn" if overdue else "sắp đến hạn",
+                project.name,
+            )
+            if self._notification_exists(title, 'du_an', project.id):
+                continue
+
+            self.create_notification(
+                name=title,
+                message=(
+                    "<p><strong>Dự án:</strong> %s</p>"
+                    "<p><strong>Quản lý:</strong> %s</p>"
+                    "<p><strong>Hạn kết thúc:</strong> %s</p>"
+                    "<p><strong>Tiến độ:</strong> %s%%</p>"
+                ) % (project.name, project.quan_ly_id.name, project.ngay_ket_thuc, project.tien_do),
+                recipient_ids=[project.quan_ly_id.user_id.id],
+                notification_type='urgent' if overdue else 'warning',
+                priority='critical' if overdue else 'high',
+                related_model='du_an',
+                related_id=project.id,
+                deadline=project.ngay_ket_thuc,
+                icon='fa-calendar-times-o',
+            )
+
+        return True
 
     def mark_as_read(self):
         """Đánh dấu thông báo là đã đọc"""
